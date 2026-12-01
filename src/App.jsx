@@ -15,12 +15,18 @@ import {
   User,
 } from 'lucide-react';
 
-const LOGO_URL = 'https://i.ibb.co/hFkj232F/eduskroll-icona.png';
+const LOGO_URL = 'https://i.ibb.co/sdwcH0VK/eduskroll-logo-centrato.png';
 
 const ATENEO_SITI = {
   'Politecnico di Milano (PoliMi)': 'https://www.polimi.it',
   'Università degli Studi di Milano-Bicocca': 'https://www.unimib.it',
   'Università degli Studi di Milano (UniMi)': 'https://www.unimi.it',
+};
+
+const ATENEO_FOTO = {
+  'Politecnico di Milano (PoliMi)': '/images/polimi.png',
+  'Università degli Studi di Milano-Bicocca': '/images/bicocca.png',
+  'Università degli Studi di Milano (UniMi)': '/images/unimi.png',
 };
 
 function inferisciProfiloCorso(titolo, ateneo, categoria) {
@@ -891,17 +897,15 @@ export default function App() {
       return filtrati;
     }
 
-    // Ordine casuale deterministico sul seed corrente
+    // Ordine fisso e costante (non cambia spuntando/togliendo la spunta):
+    // prima per tipologia (Triennale, Ciclo Unico, Magistrale), poi alfabetico per titolo del corso
+    const ordineCategoria = { Triennale: 1, 'Ciclo Unico': 2, Magistrale: 3 };
     return [...filtrati].sort((a, b) => {
-      const hashA =
-        (a.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) *
-          seedCasualeAteneo) %
-        97;
-      const hashB =
-        (b.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) *
-          seedCasualeAteneo) %
-        97;
-      return hashA - hashB;
+      const catDiff =
+        (ordineCategoria[a.categoria] || 99) -
+        (ordineCategoria[b.categoria] || 99);
+      if (catDiff !== 0) return catDiff;
+      return a.titolo.localeCompare(b.titolo, 'it');
     });
   }, [
     corsiOrdinatiPerAffinita,
@@ -909,7 +913,6 @@ export default function App() {
     offertaAteneoTab,
     areaAteneoTab,
     ordinaAteneoPerAffinita,
-    seedCasualeAteneo,
   ]);
 
   const toggleAreaQuiz = (area) => {
@@ -1555,9 +1558,11 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-3.5">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] text-white flex items-center justify-center shrink-0 shadow-sm">
-                  <GraduationCap className="w-7 h-7" />
-                </div>
+                <img
+                  src={ATENEO_FOTO[ateneoSelezionato] || '/images/unimi.png'}
+                  alt={ateneoSelezionato}
+                  className="w-16 h-16 rounded-2xl object-cover border border-blue-100 shrink-0 shadow-sm bg-sky-100"
+                />
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">
                     {ateneoSelezionato}
@@ -1613,13 +1618,7 @@ export default function App() {
                 <input
                   type="checkbox"
                   checked={ordinaAteneoPerAffinita}
-                  onChange={(e) => {
-                    const attivo = e.target.checked;
-                    setOrdinaAteneoPerAffinita(attivo);
-                    if (!attivo) {
-                      setSeedCasualeAteneo(Math.floor(Math.random() * 89) + 3);
-                    }
-                  }}
+                  onChange={(e) => setOrdinaAteneoPerAffinita(e.target.checked)}
                   className="w-4 h-4 accent-[#2563EB]"
                 />
               </label>
@@ -1701,8 +1700,8 @@ export default function App() {
 
       {/* FEED PRINCIPALE SCORREVOLE */}
       {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
-        <main className="flex-1 overflow-y-auto snap-feed px-3 sm:px-4 py-3 space-y-4">
-          <div className="max-w-xl mx-auto space-y-4 pb-6">
+        <main className="flex-1 overflow-y-auto snap-feed px-3 sm:px-4 py-6">
+          <div className="max-w-xl mx-auto space-y-8 py-2">
             {corsiVisibili.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-600">
                 Nessun corso trovato con questi filtri.
