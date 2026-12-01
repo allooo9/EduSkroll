@@ -16,108 +16,16 @@ import {
 } from 'lucide-react';
 
 
-const LOGO_PATHS = {
-  neroConSottotitolo: [
-    '/logo/Neroconsottotitolo.png',
-    './logo/Neroconsottotitolo.png',
-    '/logo/Neroconsottotitolo',
-    './logo/Neroconsottotitolo',
-  ],
-  neroSenzaSottotitolo: [
-    '/logo/Nerosenzasottotitolo.png',
-    './logo/Nerosenzasottotitolo.png',
-    '/logo/Nerosenzasottotitolo',
-    './logo/Nerosenzasottotitolo',
-  ],
-  biancoConSottotitolo: [
-    '/logo/Biancoconsottotitolo.png',
-    './logo/Biancoconsottotitolo.png',
-    '/logo/Biancoconsottotitolo',
-    './logo/Biancoconsottotitolo',
-  ],
-  biancoSenzaSottotitolo: [
-    '/logo/Biancosenzasottotitolo.png',
-    './logo/Biancosenzasottotitolo.png',
-    '/logo/Biancosenzasottotitolo',
-    './logo/Biancosenzasottotitolo',
-  ],
+const LOGO_FILES = {
+  neroConSottotitolo: '/logo/Neroconsottotitolo.png',
+  neroSenzaSottotitolo: '/logo/Nerosenzasottotitolo.png',
+  biancoConSottotitolo: '/logo/Biancoconsottotitolo.png',
+  biancoSenzaSottotitolo: '/logo/Biancosenzasottotitolo.png',
 };
 
 function BrandLogo({ variant, className = '', alt = 'EduSkroll' }) {
-  const candidates = LOGO_PATHS[variant] || LOGO_PATHS.neroSenzaSottotitolo;
-  const [idx, setIdx] = React.useState(0);
-  const [useFallbackSvg, setUseFallbackSvg] = React.useState(false);
-
-  React.useEffect(() => {
-    setIdx(0);
-    setUseFallbackSvg(false);
-  }, [variant]);
-
-  const isLightText =
-    variant === 'biancoConSottotitolo' || variant === 'biancoSenzaSottotitolo';
-  const hasSubtitle =
-    variant === 'neroConSottotitolo' || variant === 'biancoConSottotitolo';
-
-  if (useFallbackSvg) {
-    return (
-      <div
-        role="img"
-        aria-label={alt}
-        className={`inline-flex items-center gap-3 select-none ${className}`}
-      >
-        <div className="w-11 h-11 rounded-2xl bg-[#5B3DF5] flex flex-col items-center justify-center shrink-0 shadow-sm">
-          <svg
-            viewBox="0 0 36 36"
-            className="w-7 h-7 text-white"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M5 12L18 6l13 6-13 6-13-6z" fill="currentColor" stroke="none" />
-            <path d="M11 15v5c0 2 3.1 3.5 7 3.5s7-1.5 7-3.5v-5" />
-            <path d="M14 26l4 3.5 4-3.5" />
-            <path d="M14.5 30.5l3.5 3 3.5-3" />
-          </svg>
-        </div>
-        <div className="leading-tight">
-          <div className="text-xl sm:text-2xl font-bold tracking-tight">
-            <span className={isLightText ? 'text-white' : 'text-slate-900'}>
-              Edu
-            </span>
-            <span className={isLightText ? 'text-[#A78BFA]' : 'text-[#5B3DF5]'}>
-              Skroll
-            </span>
-          </div>
-          {hasSubtitle && (
-            <div
-              className={`text-[11px] font-medium ${
-                isLightText ? 'text-slate-300' : 'text-slate-500'
-              }`}
-            >
-              Orientamento Universitario
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={candidates[idx]}
-      alt={alt}
-      className={className}
-      onError={() => {
-        if (idx + 1 < candidates.length) {
-          setIdx(idx + 1);
-        } else {
-          setUseFallbackSvg(true);
-        }
-      }}
-    />
-  );
+  const src = LOGO_FILES[variant] || LOGO_FILES.neroSenzaSottotitolo;
+  return <img src={src} alt={alt} className={className} />;
 }
 
 const ATENEO_SITI = {
@@ -815,21 +723,6 @@ const ATTITUDINI_DISPONIBILI = [
 ];
 
 export default function App() {
-  const [isDarkTheme, setIsDarkTheme] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-      : false
-  );
-
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e) => setIsDarkTheme(e.matches);
-    setIsDarkTheme(mq.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
   // Accesso
   const [utente, setUtente] = useState(null);
   const [etaConfermata, setEtaConfermata] = useState(false);
@@ -1125,7 +1018,7 @@ export default function App() {
         <div className="w-full max-w-lg bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col items-start gap-2">
             <BrandLogo
-              variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
+              variant="neroConSottotitolo"
               alt="EduSkroll — Orientamento universitario"
               className="h-24 sm:h-28 w-auto max-w-full object-contain"
             />
@@ -1215,7 +1108,7 @@ export default function App() {
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
               <BrandLogo
-                variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
+                variant="neroSenzaSottotitolo"
                 alt="EduSkroll"
                 className="h-11 w-auto max-w-[190px] object-contain"
               />
@@ -1427,7 +1320,7 @@ export default function App() {
       <header className="shrink-0 bg-white/95 backdrop-blur border-b border-blue-100 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center">
           <BrandLogo
-            variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
+            variant="neroSenzaSottotitolo"
             alt="EduSkroll"
             className="h-10 sm:h-11 w-auto max-w-[210px] object-contain"
           />
