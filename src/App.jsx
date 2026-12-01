@@ -1,19 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Accessibility,
   Bell,
   Bookmark,
   Building2,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   ClipboardList,
+  Compass,
   ExternalLink,
   FileText,
-  Filter,
   GraduationCap,
   Heart,
-  LogOut,
   MapPin,
   Plus,
   RefreshCw,
@@ -27,7 +23,6 @@ import {
 
 const LOGO_URL = 'https://i.ibb.co/hFkj232F/eduskroll-icona.png';
 
-// Classificazione semantica automatica per ogni singolo corso (PoliMi, Bicocca, UniMi)
 function inferisciProfiloCorso(titolo, ateneo, categoria) {
   const t = titolo.toLowerCase();
   const tags = new Set();
@@ -719,11 +714,10 @@ export default function App() {
     tipologiaPreferita: 'Triennale',
     preferenzaLingua: 'Qualsiasi',
     ateneoPreferito: 'Tutti',
-    approccioStudio: 'Pratico e laboratoriale',
   });
   const [bonusProgressivo, setBonusProgressivo] = useState({});
 
-  // Navigazione e Filtri (3.3, 3.4, 4.1, 4.2, 4.4)
+  // Navigazione in basso & Filtri (3.3, 3.4, 4.1, 4.2, 4.4)
   const [tab, setTab] = useState('feed');
   const [mostraFiltri, setMostraFiltri] = useState(false);
   const [ricerca, setRicerca] = useState('');
@@ -731,19 +725,15 @@ export default function App() {
   const [filtroArea, setFiltroArea] = useState('Tutte');
   const [filtroAteneo, setFiltroAteneo] = useState('Tutti');
   const [soloOpenDay, setSoloOpenDay] = useState(false);
-  const [indiceFeed, setIndiceFeed] = useState(0);
+  const [limiteMostrati, setLimiteMostrati] = useState(30);
 
   // Interazioni studente (4.2, 5.4, 6.2)
   const [likeIds, setLikeIds] = useState([]);
   const [salvatiIds, setSalvatiIds] = useState([]);
   const [richiesteContatto, setRichiesteContatto] = useState([]);
   const [notifiche, setNotifiche] = useState([
-    'Profilazione attiva: i corsi nel feed sono ordinati dal più affine al meno affine alle tue risposte.',
+    'Profilazione attiva: scorri verso il basso per vedere i corsi dal più affine al più lontano.',
   ]);
-
-  // Accessibilità
-  const [altoContrasto, setAltoContrasto] = useState(false);
-  const [testoGrande, setTestoGrande] = useState(false);
 
   // Area Scuole (account unico, materiali, nuovi contenuti - 1.4, 4.4, 5.2, 6.1)
   const [corsiExtraScuola, setCorsiExtraScuola] = useState([]);
@@ -768,19 +758,16 @@ export default function App() {
     );
 
     const calcolaScore = (corso) => {
-      let score = 28; // base minima realistica
+      let score = 28;
 
-      // 1. Corrispondenza con le aree di interesse selezionate nel questionario
       const idxArea = risposteQuiz.areeInteresse.indexOf(corso.area);
       if (idxArea === 0) score += 36;
       else if (idxArea > 0) score += 26;
 
-      // 2. Corrispondenza con attitudine e competenze
       if (corso.attitudine === risposteQuiz.attitudinePrincipale) {
         score += 20;
       }
 
-      // 3. Corrispondenza tipologia di percorso (Triennale / Ciclo Unico / Magistrale)
       if (
         risposteQuiz.tipologiaPreferita === 'Tutte' ||
         corso.categoria === risposteQuiz.tipologiaPreferita
@@ -790,7 +777,6 @@ export default function App() {
         score -= 12;
       }
 
-      // 4. Preferenza lingua
       if (
         risposteQuiz.preferenzaLingua === 'Inglese' &&
         corso.lingua.includes('Inglese')
@@ -798,7 +784,6 @@ export default function App() {
         score += 5;
       }
 
-      // 5. Preferenza ateneo (se indicata nel questionario)
       if (
         risposteQuiz.ateneoPreferito !== 'Tutti' &&
         corso.ateneo.includes(risposteQuiz.ateneoPreferito)
@@ -806,7 +791,6 @@ export default function App() {
         score += 5;
       }
 
-      // 6. Profilazione progressiva (micro-domande durante l'utilizzo + Like)
       if (bonusProgressivo[corso.area]) {
         score += bonusProgressivo[corso.area];
       }
@@ -850,7 +834,10 @@ export default function App() {
     ricerca,
   ]);
 
-  const corsoCorrente = corsiFeedFiltrati[indiceFeed] || corsiFeedFiltrati[0];
+  const corsiVisibili = useMemo(
+    () => corsiFeedFiltrati.slice(0, limiteMostrati),
+    [corsiFeedFiltrati, limiteMostrati]
+  );
 
   const toggleAreaQuiz = (area) => {
     setRisposteQuiz((prev) => {
@@ -870,7 +857,7 @@ export default function App() {
       const giaPresente = prev.includes(corso.id);
       if (!giaPresente) {
         setNotifiche((n) => [
-          `Hai messo Mi piace a "${corso.titolo}" (${corso.ateneo}): affinità aggiornata per corsi simili.`,
+          `Hai messo Mi piace a "${corso.titolo}" (${corso.ateneo}): affinità aggiornata.`,
           ...n,
         ]);
       }
@@ -908,14 +895,13 @@ export default function App() {
       ...prev,
       [areaScelta]: (prev[areaScelta] || 0) + 8,
     }));
-    setIndiceFeed(0);
     setNotifiche((prev) => [
       `Profilazione progressiva: aumentata affinità per l'area "${areaScelta}".`,
       ...prev,
     ]);
   };
 
-  // 1. SCHERMATA DI ACCESSO (1.1, 1.2, 1.3, 1.4, 5.1)
+  // 1. SCHERMATA DI ACCESSO
   if (!utente) {
     return (
       <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center p-4">
@@ -1037,12 +1023,13 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
                   setUtente({
                     nome: 'Politecnico di Milano (Account Approvato)',
                     ruolo: 'scuola',
-                  })
-                }
+                  });
+                  setTab('scuola');
+                }}
                 className="w-full py-3 px-4 rounded-xl font-semibold text-white bg-[#111827] hover:bg-gray-800 transition"
               >
                 Accedi come Ateneo Approvato (Demo)
@@ -1081,7 +1068,7 @@ export default function App() {
     );
   }
 
-  // 2. QUESTIONARIO INIZIALE DI PROFILAZIONE STUDENTE (2.1, 2.3, 2.5, 3.1)
+  // 2. QUESTIONARIO INIZIALE DI PROFILAZIONE STUDENTE
   if (utente.ruolo === 'studente' && !quizCompletato) {
     return (
       <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center p-4">
@@ -1278,7 +1265,6 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setQuizCompletato(true);
-                  setIndiceFeed(0);
                   setTab('feed');
                 }}
                 className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-blue-800 flex items-center gap-1.5"
@@ -1292,617 +1278,582 @@ export default function App() {
     );
   }
 
-  // 3. APPLICAZIONE PRINCIPALE (Feed ordinato, Area Personale, Area Scuole)
+  // 3. APPLICAZIONE PRINCIPALE CON FEED SCORREVOLE VERTICALE E BARRA IN BASSO
   return (
-    <div
-      className={`min-h-screen flex flex-col ${
-        altoContrasto
-          ? 'bg-black text-white'
-          : 'bg-[#F7F8FA] text-[#111827]'
-      } ${testoGrande ? 'text-lg' : 'text-base'}`}
-    >
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-gray-900">
+    <div className="h-screen flex flex-col bg-[#F7F8FA] text-[#111827] overflow-hidden">
+      {/* HEADER PULITO (Solo brand, contatore e filtri rapidi) */}
+      <header className="shrink-0 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-2.5">
           <img
             src={LOGO_URL}
             alt="EduSkroll"
-            className="w-9 h-9 rounded-lg object-cover"
+            className="w-8 h-8 rounded-lg object-cover"
           />
-          <span className="font-bold text-lg">EduSkroll</span>
+          <span className="font-bold text-lg text-gray-900">EduSkroll</span>
           <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D4ED8] font-semibold">
-            {corsiFeedFiltrati.length} corsi in ordine di affinità
+            {corsiFeedFiltrati.length} corsi
           </span>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-2" aria-label="Menu">
-          {utente.ruolo === 'studente' && (
-            <>
-              <button
-                type="button"
-                onClick={() => setTab('feed')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${
-                  tab === 'feed'
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'bg-gray-100 text-gray-700'
-                }`}
-              >
-                Feed Corsi
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('profilo')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 ${
-                  tab === 'profilo'
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'bg-gray-100 text-gray-700'
-                }`}
-              >
-                <User className="w-4 h-4" /> Il mio Profilo
-              </button>
-            </>
-          )}
-
-          {utente.ruolo === 'scuola' && (
+        {utente.ruolo === 'studente' && tab === 'feed' && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setTab('scuola')}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[#111827] text-white flex items-center gap-1"
+              onClick={() => {
+                setQuizCompletato(false);
+                setStepQuiz(0);
+              }}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center gap-1"
             >
-              <Building2 className="w-4 h-4" /> Gestione Ateneo
+              <RefreshCw className="w-3.5 h-3.5" /> Quiz
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setTestoGrande((v) => !v)}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-800"
-            title="Dimensione testo"
-          >
-            Aa
-          </button>
-          <button
-            type="button"
-            onClick={() => setAltoContrasto((v) => !v)}
-            aria-pressed={altoContrasto}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-800 flex items-center gap-1"
-          >
-            <Accessibility className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setUtente(null)}
-            className="p-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
-            title="Esci"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </nav>
+            <button
+              type="button"
+              onClick={() => setMostraFiltri((v) => !v)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 ${
+                mostraFiltri
+                  ? 'bg-[#1D4ED8] text-white'
+                  : 'bg-blue-50 text-[#1D4ED8]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" /> Filtri
+            </button>
+          </div>
+        )}
       </header>
 
-      {/* FEED STUDENTI ORDINATO DAL PIÙ VICINO AL PIÙ LONTANO */}
-      {utente.ruolo === 'studente' && tab === 'feed' && (
-        <main className="max-w-3xl w-full mx-auto p-4 space-y-4 flex-1">
-          {/* Riepilogo profilazione + pulsante Filtri */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-gray-900">
-            <div className="text-xs sm:text-sm">
-              <span className="text-gray-500">Ordinato per: </span>
-              <strong className="text-[#1D4ED8]">
-                {risposteQuiz.areeInteresse.join(', ')}
-              </strong>{' '}
-              • <span className="text-gray-700">{risposteQuiz.tipologiaPreferita}</span>
+      {/* PANNELLO FILTRI A SCOMPARSA */}
+      {utente.ruolo === 'studente' && tab === 'feed' && mostraFiltri && (
+        <div className="shrink-0 bg-white border-b border-gray-200 px-4 py-3 z-20 shadow-sm">
+          <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div className="relative">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={ricerca}
+                onChange={(e) => setRicerca(e.target.value)}
+                placeholder="Cerca corso..."
+                className="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl"
+              />
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuizCompletato(false);
-                  setStepQuiz(0);
-                }}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center gap-1"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> Modifica quiz
-              </button>
-              <button
-                type="button"
-                onClick={() => setMostraFiltri((v) => !v)}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-[#1D4ED8] flex items-center gap-1"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Filtri
-              </button>
-            </div>
+            <select
+              value={filtroAteneo}
+              onChange={(e) => setFiltroAteneo(e.target.value)}
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+            >
+              <option value="Tutti">Tutti gli atenei</option>
+              <option value="PoliMi">PoliMi</option>
+              <option value="Bicocca">Bicocca</option>
+              <option value="UniMi">UniMi</option>
+            </select>
 
-            {mostraFiltri && (
-              <div className="w-full pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                <div className="relative">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={ricerca}
-                    onChange={(e) => {
-                      setRicerca(e.target.value);
-                      setIndiceFeed(0);
-                    }}
-                    placeholder="Cerca corso..."
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl"
-                  />
-                </div>
+            <select
+              value={filtroCategoria}
+              onChange={(e) => setFiltroCategoria(e.target.value)}
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+            >
+              <option value="Tutte">Tutte le tipologie</option>
+              <option value="Triennale">Triennale</option>
+              <option value="Ciclo Unico">Ciclo Unico</option>
+              <option value="Magistrale">Magistrale</option>
+            </select>
 
-                <select
-                  value={filtroAteneo}
-                  onChange={(e) => {
-                    setFiltroAteneo(e.target.value);
-                    setIndiceFeed(0);
-                  }}
-                  className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
-                >
-                  <option value="Tutti">Tutti gli atenei</option>
-                  <option value="PoliMi">PoliMi</option>
-                  <option value="Bicocca">Bicocca</option>
-                  <option value="UniMi">UniMi</option>
-                </select>
+            <select
+              value={filtroArea}
+              onChange={(e) => setFiltroArea(e.target.value)}
+              className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+            >
+              <option value="Tutte">Tutte le aree</option>
+              {AREE_DISPONIBILI.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
 
-                <select
-                  value={filtroCategoria}
-                  onChange={(e) => {
-                    setFiltroCategoria(e.target.value);
-                    setIndiceFeed(0);
-                  }}
-                  className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
-                >
-                  <option value="Tutte">Tutte le tipologie</option>
-                  <option value="Triennale">Triennale</option>
-                  <option value="Ciclo Unico">Ciclo Unico</option>
-                  <option value="Magistrale">Magistrale</option>
-                </select>
-
-                <select
-                  value={filtroArea}
-                  onChange={(e) => {
-                    setFiltroArea(e.target.value);
-                    setIndiceFeed(0);
-                  }}
-                  className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
-                >
-                  <option value="Tutte">Tutte le aree</option>
-                  {AREE_DISPONIBILI.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </select>
-
-                <label className="flex items-center gap-2 text-xs text-gray-700 sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    checked={soloOpenDay}
-                    onChange={(e) => {
-                      setSoloOpenDay(e.target.checked);
-                      setIndiceFeed(0);
-                    }}
-                  />
-                  Mostra solo corsi con Open Day attivo
-                </label>
-              </div>
-            )}
+            <label className="flex items-center gap-2 text-xs text-gray-700 sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={soloOpenDay}
+                onChange={(e) => setSoloOpenDay(e.target.checked)}
+              />
+              Solo corsi con Open Day attivo
+            </label>
           </div>
+        </div>
+      )}
 
-          {/* CARD CORSO CORRENTE NEL FEED */}
-          {corsoCorrente ? (
-            <article className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm text-gray-900">
-              <div className="relative h-72 bg-gray-900">
-                {corsoCorrente.usaVideo ? (
-                  <video
-                    key={corsoCorrente.id}
-                    src={corsoCorrente.videoUrl}
-                    poster={corsoCorrente.media}
-                    controls
-                    muted
-                    loop
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={corsoCorrente.media}
-                    alt={corsoCorrente.titolo}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-
-                <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1D4ED8] text-white shadow-sm">
-                    {corsoCorrente.compatibilita}% compatibile
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-gray-900">
-                    #{indiceFeed + 1} di {corsiFeedFiltrati.length}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-gray-900">
-                    {corsoCorrente.categoria}
-                  </span>
-                  {corsoCorrente.sponsorizzato && (
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
-                      Sponsorizzato
-                    </span>
-                  )}
-                </div>
-
-                {/* Controlli Swipe Su / Giù */}
-                <div className="absolute bottom-3 right-3 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIndiceFeed((i) => Math.max(0, i - 1))}
-                    disabled={indiceFeed === 0}
-                    aria-label="Corso precedente (più affine)"
-                    className="p-2.5 rounded-full bg-white/95 border border-gray-200 shadow disabled:opacity-40"
-                  >
-                    <ChevronUp className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setIndiceFeed((i) =>
-                        Math.min(corsiFeedFiltrati.length - 1, i + 1)
-                      )
-                    }
-                    disabled={indiceFeed >= corsiFeedFiltrati.length - 1}
-                    aria-label="Corso successivo"
-                    className="p-2.5 rounded-full bg-white/95 border border-gray-200 shadow disabled:opacity-40"
-                  >
-                    <ChevronDown className="w-5 h-5" />
-                  </button>
-                </div>
+      {/* CONTENUTO CENTRALE */}
+      {utente.ruolo === 'studente' && tab === 'feed' && (
+        <main className="flex-1 overflow-y-auto snap-feed px-3 sm:px-4 py-3 space-y-4">
+          <div className="max-w-xl mx-auto space-y-4 pb-6">
+            {corsiVisibili.length === 0 ? (
+              <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center text-gray-600">
+                Nessun corso trovato con questi filtri.
               </div>
+            ) : (
+              corsiVisibili.map((corso, idx) => (
+                <article
+                  key={corso.id}
+                  className="snap-card bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-sm flex flex-col"
+                >
+                  {/* Immagine o Video */}
+                  <div className="relative h-64 sm:h-72 bg-gray-900">
+                    {corso.usaVideo ? (
+                      <video
+                        src={corso.videoUrl}
+                        poster={corso.media}
+                        controls
+                        muted
+                        loop
+                        playsInline
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={corso.media}
+                        alt={corso.titolo}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
 
-              <div className="p-5 space-y-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8] flex items-center gap-1.5">
-                    <GraduationCap className="w-4 h-4" /> {corsoCorrente.ateneo}
-                  </p>
-                  <h2 className="text-xl sm:text-2xl font-bold mt-1">
-                    {corsoCorrente.titolo}
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Area: <strong>{corsoCorrente.area}</strong> • Durata:{' '}
-                    {corsoCorrente.durata} • Lingua: {corsoCorrente.lingua}
-                    {corsoCorrente.openDay ? ' • Open Day aperto' : ''}
-                  </p>
-                  <p className="text-sm text-gray-600 mt-2">
-                    {corsoCorrente.descrizione}
-                  </p>
-                </div>
-
-                {/* Interazioni (4.2, 5.4, 6.3) */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleLike(corsoCorrente)}
-                      className={`px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 border ${
-                        likeIds.includes(corsoCorrente.id)
-                          ? 'bg-rose-50 border-rose-200 text-rose-700'
-                          : 'bg-gray-50 border-gray-200 text-gray-700'
-                      }`}
-                    >
-                      <Heart className="w-4 h-4" /> Mi piace
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleSalva(corsoCorrente.id)}
-                      className={`px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 border ${
-                        salvatiIds.includes(corsoCorrente.id)
-                          ? 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
-                          : 'bg-gray-50 border-gray-200 text-gray-700'
-                      }`}
-                    >
-                      <Bookmark className="w-4 h-4" /> Preferiti
-                    </button>
-
-                    <a
-                      href={corsoCorrente.mapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
-                    >
-                      <MapPin className="w-4 h-4" /> Google Maps
-                    </a>
+                    <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1D4ED8] text-white shadow">
+                        {corso.compatibilita}% compatibile
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-gray-900">
+                        #{idx + 1}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-gray-900">
+                        {corso.categoria}
+                      </span>
+                      {corso.sponsorizzato && (
+                        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
+                          Sponsorizzato
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => inviaRichiestaEsplicita(corsoCorrente)}
-                    disabled={richiesteContatto.some(
-                      (r) => r.corsoId === corsoCorrente.id
-                    )}
-                    className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white disabled:bg-emerald-600 flex items-center gap-1.5"
-                  >
-                    {richiesteContatto.some(
-                      (r) => r.corsoId === corsoCorrente.id
-                    ) ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" /> Contatto inviato
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" /> Richiedi info corso
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </article>
-          ) : (
-            <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center text-gray-600">
-              Nessun corso trovato con questi filtri.
-            </div>
-          )}
+                  {/* Dettagli corso */}
+                  <div className="p-4 sm:p-5 space-y-3.5">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8] flex items-center gap-1.5">
+                        <GraduationCap className="w-4 h-4 shrink-0" /> {corso.ateneo}
+                      </p>
+                      <h2 className="text-lg sm:text-xl font-bold text-gray-900 mt-1">
+                        {corso.titolo}
+                      </h2>
+                      <p className="text-xs text-gray-500 mt-1">
+                        <strong>{corso.area}</strong> • {corso.durata} • {corso.lingua}
+                        {corso.openDay ? ' • Open Day aperto' : ''}
+                      </p>
+                      <p className="text-sm text-gray-600 mt-2">
+                        {corso.descrizione}
+                      </p>
+                    </div>
 
-          {/* Profilazione progressiva durante l'utilizzo (2.1) */}
-          {corsoCorrente && (
-            <div className="bg-white border border-gray-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-gray-900">
-              <p className="text-xs sm:text-sm text-gray-700">
-                <strong>Affina suggerimenti:</strong> ti interessano altri corsi simili in{' '}
-                <span className="text-[#1D4ED8] font-semibold">
-                  {corsoCorrente.area}
-                </span>
-                ?
-              </p>
-              <button
-                type="button"
-                onClick={() => raffinaProfiloInFeed(corsoCorrente.area)}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-[#1D4ED8] hover:bg-blue-100"
-              >
-                Sì, mostra più corsi di quest&apos;area in cima
-              </button>
-            </div>
-          )}
+                    {/* Azioni rapide stile social */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleLike(corso)}
+                          className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 border transition ${
+                            likeIds.includes(corso.id)
+                              ? 'bg-rose-50 border-rose-200 text-rose-700'
+                              : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                          }`}
+                        >
+                          <Heart className="w-4 h-4" /> Like
+                        </button>
 
-          {/* Notifiche interne (6.2) */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 text-gray-900 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-gray-700">
-              <Bell className="w-4 h-4 text-[#1D4ED8]" /> Notifiche interne
-            </div>
-            <ul className="text-xs text-gray-600 space-y-1">
-              {notifiche.slice(0, 3).map((n, idx) => (
-                <li key={idx}>• {n}</li>
-              ))}
-            </ul>
-          </div>
-        </main>
-      )}
+                        <button
+                          type="button"
+                          onClick={() => toggleSalva(corso.id)}
+                          className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 border transition ${
+                            salvatiIds.includes(corso.id)
+                              ? 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
+                              : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                          }`}
+                        >
+                          <Bookmark className="w-4 h-4" /> Salva
+                        </button>
 
-      {/* AREA PERSONALE STUDENTE (Preferiti, Like, Risposte Questionario - Nota pag. 6) */}
-      {utente.ruolo === 'studente' && tab === 'profilo' && (
-        <main className="max-w-3xl w-full mx-auto p-4 space-y-4 flex-1 text-gray-900">
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold flex items-center gap-2">
-                <ClipboardList className="w-5 h-5 text-[#1D4ED8]" /> Le tue risposte al questionario
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuizCompletato(false);
-                  setStepQuiz(0);
-                }}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white"
-              >
-                Modifica risposte
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-xs text-gray-500">Aree di interesse</p>
-                <p className="font-semibold mt-0.5">
-                  {risposteQuiz.areeInteresse.join(', ')}
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-xs text-gray-500">Attitudine principale</p>
-                <p className="font-semibold mt-0.5">
-                  {risposteQuiz.attitudinePrincipale}
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-xs text-gray-500">Percorso preferito</p>
-                <p className="font-semibold mt-0.5">
-                  {risposteQuiz.tipologiaPreferita}
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-xs text-gray-500">Top 3 corsi consigliati ora</p>
-                <p className="font-semibold mt-0.5 text-[#1D4ED8]">
-                  {corsiOrdinatiPerAffinita
-                    .slice(0, 3)
-                    .map((c) => `${c.titolo} (${c.compatibilita}%)`)
-                    .join(' • ')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-            <h3 className="text-base font-bold">
-              Corsi salvati nei Preferiti ({salvatiIds.length})
-            </h3>
-            {salvatiIds.length === 0 ? (
-              <p className="text-sm text-gray-500">
-                Nessun corso salvato. Usa il pulsante &ldquo;Preferiti&rdquo; nel feed.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {corsiOrdinatiPerAffinita
-                  .filter((c) => salvatiIds.includes(c.id))
-                  .map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-3"
-                    >
-                      <div>
-                        <p className="font-semibold text-sm">
-                          {c.titolo}{' '}
-                          <span className="text-xs text-[#1D4ED8]">
-                            ({c.compatibilita}% match)
-                          </span>
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {c.ateneo} • {c.categoria}
-                        </p>
+                        <a
+                          href={corso.mapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
+                        >
+                          <MapPin className="w-4 h-4" /> Maps
+                        </a>
                       </div>
+
                       <button
                         type="button"
-                        onClick={() => toggleSalva(c.id)}
-                        className="text-xs px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200"
+                        onClick={() => inviaRichiestaEsplicita(corso)}
+                        disabled={richiesteContatto.some(
+                          (r) => r.corsoId === corso.id
+                        )}
+                        className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1D4ED8] text-white disabled:bg-emerald-600 flex items-center gap-1.5"
                       >
-                        Rimuovi
+                        {richiesteContatto.some(
+                          (r) => r.corsoId === corso.id
+                        ) ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4" /> Inviato
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" /> Richiedi info
+                          </>
+                        )}
                       </button>
                     </div>
-                  ))}
-              </div>
-            )}
-          </div>
 
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-            <h3 className="text-base font-bold">
-              Corsi a cui hai messo Mi piace ({likeIds.length})
-            </h3>
-            {likeIds.length === 0 ? (
-              <p className="text-sm text-gray-500">Nessun Mi piace ancora.</p>
-            ) : (
-              <div className="space-y-2">
-                {corsiOrdinatiPerAffinita
-                  .filter((c) => likeIds.includes(c.id))
-                  .map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-3 rounded-xl border border-gray-200 flex items-center justify-between"
-                    >
-                      <div>
-                        <p className="font-semibold text-sm">{c.titolo}</p>
-                        <p className="text-xs text-gray-500">{c.ateneo}</p>
+                    {/* Micro-profilazione progressiva ogni 4 card */}
+                    {(idx + 1) % 4 === 0 && (
+                      <div className="bg-blue-50/70 border border-blue-100 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-gray-700">
+                          Ti piacciono i corsi in <strong>{corso.area}</strong>?
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => raffinaProfiloInFeed(corso.area)}
+                          className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white"
+                        >
+                          Mostrane di più in cima
+                        </button>
                       </div>
-                      <span className="text-xs font-semibold text-[#1D4ED8]">
-                        {c.compatibilita}%
-                      </span>
-                    </div>
-                  ))}
-              </div>
+                    )}
+                  </div>
+                </article>
+              ))
+            )}
+
+            {corsiVisibili.length < corsiFeedFiltrati.length && (
+              <button
+                type="button"
+                onClick={() => setLimiteMostrati((n) => n + 30)}
+                className="w-full py-3 rounded-2xl bg-white border border-gray-200 text-sm font-semibold text-[#1D4ED8] hover:bg-gray-50"
+              >
+                Carica altri corsi ({corsiFeedFiltrati.length - corsiVisibili.length} rimanenti)
+              </button>
             )}
           </div>
         </main>
       )}
 
-      {/* AREA PRIVATA SCUOLE / ATENEI (1.4, 4.4, 5.2, 6.1) */}
-      {utente.ruolo === 'scuola' && (
-        <main className="max-w-3xl w-full mx-auto p-4 space-y-4 flex-1 text-gray-900">
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold">{utente.nome}</h2>
-                <p className="text-xs text-gray-500">
-                  Account unico istituto • Gestione autonoma contenuti e materiali
-                </p>
-              </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4" /> Piano Annuale Attivo
-              </span>
-            </div>
-
-            <div className="pt-3 border-t border-gray-100 space-y-3">
-              <h3 className="text-sm font-bold">
-                Pubblica nuovo corso / Open Day nel feed studenti
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input
-                  type="text"
-                  value={nuovoTitoloCorso}
-                  onChange={(e) => setNuovoTitoloCorso(e.target.value)}
-                  placeholder="Nome corso o Open Day..."
-                  className="px-3 py-2 text-sm border border-gray-200 rounded-xl"
-                />
-                <select
-                  value={nuovaAreaCorso}
-                  onChange={(e) => setNuovaAreaCorso(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
-                >
-                  {AREE_DISPONIBILI.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={nuovaCatCorso}
-                  onChange={(e) => setNuovaCatCorso(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
-                >
-                  <option value="Triennale">Triennale</option>
-                  <option value="Ciclo Unico">Ciclo Unico</option>
-                  <option value="Magistrale">Magistrale</option>
-                </select>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!nuovoTitoloCorso.trim()) return;
-                  const nuovo = creaCorso(
-                    `custom-${Date.now()}`,
-                    'Politecnico di Milano (PoliMi)',
-                    nuovaCatCorso,
-                    nuovoTitoloCorso.trim(),
-                    { sponsorizzato: true, openDay: true }
-                  );
-                  nuovo.area = nuovaAreaCorso;
-                  setCorsiExtraScuola((prev) => [nuovo, ...prev]);
-                  setNuovoTitoloCorso('');
-                }}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4" /> Pubblica nel feed
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-            <h3 className="text-base font-bold flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#1D4ED8]" /> Documenti e materiali caricati
-            </h3>
-            <ul className="space-y-1.5 text-sm">
-              {documentiScuola.map((doc, idx) => (
+      {/* TAB NOTIFICHE INTERNE */}
+      {utente.ruolo === 'studente' && tab === 'notifiche' && (
+        <main className="flex-1 overflow-y-auto p-4">
+          <div className="max-w-xl mx-auto bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
+            <h2 className="text-base font-bold flex items-center gap-2">
+              <Bell className="w-5 h-5 text-[#1D4ED8]" /> Notifiche interne
+            </h2>
+            <ul className="space-y-2 text-sm text-gray-700">
+              {notifiche.map((n, idx) => (
                 <li
                   key={idx}
-                  className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between"
+                  className="p-3 rounded-xl bg-gray-50 border border-gray-100"
                 >
-                  <span>{doc}</span>
-                  <ExternalLink className="w-4 h-4 text-gray-400" />
+                  {n}
                 </li>
               ))}
             </ul>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={nuovoDocNome}
-                onChange={(e) => setNuovoDocNome(e.target.value)}
-                placeholder="Nome file PDF (es. Brochure_2026.pdf)"
-                className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (!nuovoDocNome.trim()) return;
-                  setDocumentiScuola((prev) => [...prev, nuovoDocNome.trim()]);
-                  setNuovoDocNome('');
-                }}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-900 text-white"
-              >
-                Aggiungi
-              </button>
+          </div>
+        </main>
+      )}
+
+      {/* TAB IL MIO PROFILO (Preferiti, Like, Risposte Questionario) */}
+      {utente.ruolo === 'studente' && tab === 'profilo' && (
+        <main className="flex-1 overflow-y-auto p-4">
+          <div className="max-w-2xl mx-auto space-y-4 pb-6">
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold flex items-center gap-2">
+                  <ClipboardList className="w-5 h-5 text-[#1D4ED8]" /> Il mio Profilo & Quiz
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuizCompletato(false);
+                    setStepQuiz(0);
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white"
+                >
+                  Modifica risposte
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                  <p className="text-xs text-gray-500">Aree di interesse</p>
+                  <p className="font-semibold mt-0.5">
+                    {risposteQuiz.areeInteresse.join(', ')}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                  <p className="text-xs text-gray-500">Attitudine principale</p>
+                  <p className="font-semibold mt-0.5">
+                    {risposteQuiz.attitudinePrincipale}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                  <p className="text-xs text-gray-500">Percorso preferito</p>
+                  <p className="font-semibold mt-0.5">
+                    {risposteQuiz.tipologiaPreferita}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+                  <p className="text-xs text-gray-500">Top 3 corsi per te</p>
+                  <p className="font-semibold mt-0.5 text-[#1D4ED8]">
+                    {corsiOrdinatiPerAffinita
+                      .slice(0, 3)
+                      .map((c) => `${c.titolo} (${c.compatibilita}%)`)
+                      .join(' • ')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
+              <h3 className="text-base font-bold">
+                Corsi salvati nei Preferiti ({salvatiIds.length})
+              </h3>
+              {salvatiIds.length === 0 ? (
+                <p className="text-sm text-gray-500">
+                  Nessun corso salvato. Tocca &ldquo;Salva&rdquo; sui corsi nel feed.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {corsiOrdinatiPerAffinita
+                    .filter((c) => salvatiIds.includes(c.id))
+                    .map((c) => (
+                      <div
+                        key={c.id}
+                        className="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-3"
+                      >
+                        <div>
+                          <p className="font-semibold text-sm">
+                            {c.titolo}{' '}
+                            <span className="text-xs text-[#1D4ED8]">
+                              ({c.compatibilita}%)
+                            </span>
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {c.ateneo} • {c.categoria}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleSalva(c.id)}
+                          className="text-xs px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200"
+                        >
+                          Rimuovi
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
+              <h3 className="text-base font-bold">
+                Corsi con Mi piace ({likeIds.length})
+              </h3>
+              {likeIds.length === 0 ? (
+                <p className="text-sm text-gray-500">Nessun Mi piace ancora.</p>
+              ) : (
+                <div className="space-y-2">
+                  {corsiOrdinatiPerAffinita
+                    .filter((c) => likeIds.includes(c.id))
+                    .map((c) => (
+                      <div
+                        key={c.id}
+                        className="p-3 rounded-xl border border-gray-200 flex items-center justify-between"
+                      >
+                        <div>
+                          <p className="font-semibold text-sm">{c.titolo}</p>
+                          <p className="text-xs text-gray-500">{c.ateneo}</p>
+                        </div>
+                        <span className="text-xs font-semibold text-[#1D4ED8]">
+                          {c.compatibilita}%
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
         </main>
       )}
+
+      {/* AREA PRIVATA SCUOLE / ATENEI */}
+      {utente.ruolo === 'scuola' && (
+        <main className="flex-1 overflow-y-auto p-4">
+          <div className="max-w-2xl mx-auto space-y-4 pb-6">
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-bold">{utente.nome}</h2>
+                  <p className="text-xs text-gray-500">
+                    Account unico istituto • Gestione autonoma contenuti e materiali
+                  </p>
+                </div>
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-1">
+                  <ShieldCheck className="w-4 h-4" /> Attivo
+                </span>
+              </div>
+
+              <div className="pt-3 border-t border-gray-100 space-y-3">
+                <h3 className="text-sm font-bold">
+                  Pubblica nuovo corso / Open Day nel feed studenti
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="text"
+                    value={nuovoTitoloCorso}
+                    onChange={(e) => setNuovoTitoloCorso(e.target.value)}
+                    placeholder="Nome corso o Open Day..."
+                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl"
+                  />
+                  <select
+                    value={nuovaAreaCorso}
+                    onChange={(e) => setNuovaAreaCorso(e.target.value)}
+                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
+                  >
+                    {AREE_DISPONIBILI.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={nuovaCatCorso}
+                    onChange={(e) => setNuovaCatCorso(e.target.value)}
+                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
+                  >
+                    <option value="Triennale">Triennale</option>
+                    <option value="Ciclo Unico">Ciclo Unico</option>
+                    <option value="Magistrale">Magistrale</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!nuovoTitoloCorso.trim()) return;
+                    const nuovo = creaCorso(
+                      `custom-${Date.now()}`,
+                      'Politecnico di Milano (PoliMi)',
+                      nuovaCatCorso,
+                      nuovoTitoloCorso.trim(),
+                      { sponsorizzato: true, openDay: true }
+                    );
+                    nuovo.area = nuovaAreaCorso;
+                    setCorsiExtraScuola((prev) => [nuovo, ...prev]);
+                    setNuovoTitoloCorso('');
+                  }}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white flex items-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" /> Pubblica nel feed
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
+              <h3 className="text-base font-bold flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#1D4ED8]" /> Documenti e materiali caricati
+              </h3>
+              <ul className="space-y-1.5 text-sm">
+                {documentiScuola.map((doc, idx) => (
+                  <li
+                    key={idx}
+                    className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between"
+                  >
+                    <span>{doc}</span>
+                    <ExternalLink className="w-4 h-4 text-gray-400" />
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={nuovoDocNome}
+                  onChange={(e) => setNuovoDocNome(e.target.value)}
+                  placeholder="Nome file PDF (es. Brochure_2026.pdf)"
+                  className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!nuovoDocNome.trim()) return;
+                    setDocumentiScuola((prev) => [...prev, nuovoDocNome.trim()]);
+                    setNuovoDocNome('');
+                  }}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-900 text-white"
+                >
+                  Aggiungi
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* BARRA DI NAVIGAZIONE FISSA IN BASSO STILE TIKTOK / INSTAGRAM */}
+      <nav
+        aria-label="Navigazione inferiore"
+        className="shrink-0 bg-white border-t border-gray-200 px-2 py-2 flex items-center justify-around z-30"
+      >
+        {utente.ruolo === 'studente' ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setTab('feed')}
+              className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-xs font-semibold transition ${
+                tab === 'feed' ? 'text-[#1D4ED8]' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              <Compass className="w-5 h-5" />
+              <span>Feed Corsi</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('notifiche')}
+              className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-xs font-semibold transition relative ${
+                tab === 'notifiche' ? 'text-[#1D4ED8]' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              <Bell className="w-5 h-5" />
+              <span>Notifiche</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('profilo')}
+              className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-xs font-semibold transition ${
+                tab === 'profilo' ? 'text-[#1D4ED8]' : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              <User className="w-5 h-5" />
+              <span>Il mio Profilo</span>
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setTab('scuola')}
+            className="flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-semibold text-[#1D4ED8]"
+          >
+            <Building2 className="w-5 h-5" />
+            <span>Area Ateneo</span>
+          </button>
+        )}
+      </nav>
     </div>
   );
 }
