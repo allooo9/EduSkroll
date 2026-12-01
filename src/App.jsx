@@ -18,42 +18,91 @@ import {
 
 const LOGO_PATHS = {
   neroConSottotitolo: [
-    './logo/Neroconsottotitolo.png',
-    './logo/Neroconsottotitolo',
     '/logo/Neroconsottotitolo.png',
+    './logo/Neroconsottotitolo.png',
     '/logo/Neroconsottotitolo',
+    './logo/Neroconsottotitolo',
   ],
   neroSenzaSottotitolo: [
-    './logo/Nerosenzasottotitolo.png',
-    './logo/Nerosenzasottotitolo',
     '/logo/Nerosenzasottotitolo.png',
+    './logo/Nerosenzasottotitolo.png',
     '/logo/Nerosenzasottotitolo',
+    './logo/Nerosenzasottotitolo',
   ],
   biancoConSottotitolo: [
-    './logo/Biancoconsottotitolo.png',
-    './logo/Biancoconsottotitolo',
     '/logo/Biancoconsottotitolo.png',
+    './logo/Biancoconsottotitolo.png',
     '/logo/Biancoconsottotitolo',
+    './logo/Biancoconsottotitolo',
   ],
   biancoSenzaSottotitolo: [
-    './logo/Biancosenzasottotitolo.png',
-    './logo/Biancosenzasottotitolo',
     '/logo/Biancosenzasottotitolo.png',
+    './logo/Biancosenzasottotitolo.png',
     '/logo/Biancosenzasottotitolo',
+    './logo/Biancosenzasottotitolo',
   ],
 };
 
 function BrandLogo({ variant, className = '', alt = 'EduSkroll' }) {
   const candidates = LOGO_PATHS[variant] || LOGO_PATHS.neroSenzaSottotitolo;
   const [idx, setIdx] = React.useState(0);
-  const [hidden, setHidden] = React.useState(false);
+  const [useFallbackSvg, setUseFallbackSvg] = React.useState(false);
 
   React.useEffect(() => {
     setIdx(0);
-    setHidden(false);
+    setUseFallbackSvg(false);
   }, [variant]);
 
-  if (hidden) return null;
+  const isLightText =
+    variant === 'biancoConSottotitolo' || variant === 'biancoSenzaSottotitolo';
+  const hasSubtitle =
+    variant === 'neroConSottotitolo' || variant === 'biancoConSottotitolo';
+
+  if (useFallbackSvg) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`inline-flex items-center gap-3 select-none ${className}`}
+      >
+        <div className="w-11 h-11 rounded-2xl bg-[#5B3DF5] flex flex-col items-center justify-center shrink-0 shadow-sm">
+          <svg
+            viewBox="0 0 36 36"
+            className="w-7 h-7 text-white"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M5 12L18 6l13 6-13 6-13-6z" fill="currentColor" stroke="none" />
+            <path d="M11 15v5c0 2 3.1 3.5 7 3.5s7-1.5 7-3.5v-5" />
+            <path d="M14 26l4 3.5 4-3.5" />
+            <path d="M14.5 30.5l3.5 3 3.5-3" />
+          </svg>
+        </div>
+        <div className="leading-tight">
+          <div className="text-xl sm:text-2xl font-bold tracking-tight">
+            <span className={isLightText ? 'text-white' : 'text-slate-900'}>
+              Edu
+            </span>
+            <span className={isLightText ? 'text-[#A78BFA]' : 'text-[#5B3DF5]'}>
+              Skroll
+            </span>
+          </div>
+          {hasSubtitle && (
+            <div
+              className={`text-[11px] font-medium ${
+                isLightText ? 'text-slate-300' : 'text-slate-500'
+              }`}
+            >
+              Orientamento Universitario
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <img
@@ -64,7 +113,7 @@ function BrandLogo({ variant, className = '', alt = 'EduSkroll' }) {
         if (idx + 1 < candidates.length) {
           setIdx(idx + 1);
         } else {
-          setHidden(true);
+          setUseFallbackSvg(true);
         }
       }}
     />
