@@ -21,32 +21,15 @@ const LOGO_FILES = {
   neroSenzaSottotitolo: '/logo/Nerosenzasottotitolo.png',
   biancoConSottotitolo: '/logo/Biancoconsottotitolo.png',
   biancoSenzaSottotitolo: '/logo/Biancosenzasottotitolo.png',
+  soloCappello: '/logo/Solocappello.png',
 };
 
 function BrandLogo({
   variant,
-  soloCappello = false,
   className = '',
   alt = 'EduSkroll',
 }) {
   const src = LOGO_FILES[variant] || LOGO_FILES.neroSenzaSottotitolo;
-
-  if (soloCappello) {
-    // Mostra soltanto l'icona del cappello a sinistra dell'immagine originale senza modificare il file
-    return (
-      <div
-        className={`relative overflow-hidden shrink-0 inline-flex items-center ${className}`}
-        title={alt}
-      >
-        <img
-          src={src}
-          alt={alt}
-          className="h-full w-auto max-w-none object-cover object-left"
-        />
-      </div>
-    );
-  }
-
   return <img src={src} alt={alt} className={className} />;
 }
 
@@ -1069,7 +1052,7 @@ export default function App() {
             <BrandLogo
               variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
               alt="EduSkroll — Orientamento universitario"
-              className="h-36 sm:h-44 w-auto max-w-full object-contain"
+              className="h-44 sm:h-52 w-auto max-w-full object-contain"
             />
             <p className={`text-sm ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
               L&apos;orientamento universitario su misura, un corso alla volta.
@@ -1195,10 +1178,9 @@ export default function App() {
           >
             <div className="flex items-center gap-3.5">
               <BrandLogo
-                variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
-                soloCappello={true}
+                variant="soloCappello"
                 alt="EduSkroll"
-                className="h-16 w-16 sm:h-20 sm:w-20"
+                className="h-20 sm:h-24 w-auto max-w-[140px] object-contain shrink-0"
               />
               <div>
                 <h1
@@ -1424,12 +1406,23 @@ export default function App() {
           <BrandLogo
             variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
             alt="EduSkroll"
-            className="h-16 sm:h-20 w-auto max-w-[300px] object-contain"
+            className="h-20 sm:h-24 w-auto max-w-[360px] object-contain"
           />
         </div>
 
         {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsDarkTheme((d) => !d)}
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                isDarkTheme
+                  ? 'bg-slate-800 border-slate-700 text-amber-300 hover:bg-slate-700'
+                  : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {isDarkTheme ? 'Chiaro' : 'Scuro'}
+            </button>
             <button
               type="button"
               onClick={() => {
