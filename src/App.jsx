@@ -15,7 +15,7 @@ import {
   User,
 } from 'lucide-react';
 
-const LOGO_URL = 'https://i.ibb.co/sdwcH0VK/eduskroll-logo-centrato.png';
+const LOGO_URL = 'https://i.ibb.co/hFkj232F/eduskroll-icona.png';
 
 const ATENEO_SITI = {
   'Politecnico di Milano (PoliMi)': 'https://www.polimi.it',
@@ -1005,17 +1005,18 @@ export default function App() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] flex items-center justify-center p-4">
         <div className="w-full max-w-lg bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-col items-start gap-2">
-            <div className="bg-white/95 px-3 py-2 rounded-2xl border border-blue-100 inline-flex items-center">
-              <img
-                src={LOGO_URL}
-                alt="EduSkroll"
-                className="h-14 w-auto max-w-[260px] object-contain"
-              />
+          <div className="flex items-center gap-3.5">
+            <img
+              src={LOGO_URL}
+              alt="Logo EduSkroll"
+              className="w-14 h-14 rounded-2xl object-cover border border-blue-100"
+            />
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">EduSkroll</h1>
+              <p className="text-sm text-slate-600">
+                L&apos;orientamento universitario su misura, un corso alla volta.
+              </p>
             </div>
-            <p className="text-sm text-slate-600">
-              L&apos;orientamento universitario su misura, un corso alla volta.
-            </p>
           </div>
 
           <div className="space-y-4">
@@ -1098,13 +1099,11 @@ export default function App() {
         <div className="w-full max-w-2xl bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
-              <div className="bg-white px-2.5 py-1.5 rounded-xl border border-blue-100 flex items-center">
-                <img
-                  src={LOGO_URL}
-                  alt="EduSkroll"
-                  className="h-9 w-auto max-w-[170px] object-contain"
-                />
-              </div>
+              <img
+                src={LOGO_URL}
+                alt="EduSkroll"
+                className="w-10 h-10 rounded-xl object-cover"
+              />
               <div>
                 <h1 className="text-lg font-bold text-slate-900">
                   Questionario di Orientamento
@@ -1311,12 +1310,13 @@ export default function App() {
     <div className="h-screen flex flex-col bg-[#F4F7FB] text-slate-900 overflow-hidden">
       {/* HEADER (Senza contatore corsi) */}
       <header className="shrink-0 bg-white/95 backdrop-blur border-b border-blue-100 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
-        <div className="flex items-center bg-white px-2.5 py-1 rounded-xl border border-blue-100 shadow-2xs">
+        <div className="flex items-center gap-2.5">
           <img
             src={LOGO_URL}
             alt="EduSkroll"
-            className="h-9 w-auto max-w-[210px] object-contain scale-110 origin-left"
+            className="w-8 h-8 rounded-lg object-cover"
           />
+          <span className="font-bold text-lg text-slate-900">EduSkroll</span>
         </div>
 
         {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
