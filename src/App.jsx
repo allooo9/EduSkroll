@@ -1,23 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Bell,
+  ArrowLeft,
   Bookmark,
-  Building2,
   CheckCircle2,
   ClipboardList,
   Compass,
-  ExternalLink,
-  FileText,
   GraduationCap,
   Heart,
+  LogOut,
   MapPin,
-  Plus,
   RefreshCw,
   Search,
   Send,
-  ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   User,
 } from 'lucide-react';
 
@@ -251,6 +246,8 @@ function creaCorso(id, ateneo, categoria, titolo, extra = {}) {
       extra.mapsUrl ||
       `https://maps.google.com/?q=${encodeURIComponent(ateneo + ' Milano')}`,
     descrizione: `Corso di laurea (${categoria}) in ${titolo} presso ${ateneo}. Percorso focalizzato su ${profilo.attitudine.toLowerCase()} nell'ambito ${profilo.area}.`,
+    sbocchi: `Ruoli specialistici e progettuali legati a ${profilo.area.toLowerCase()}, consulenza, ricerca e sviluppo in ambito nazionale e internazionale.`,
+    pianoStudio: `Fondamenti disciplinari nel primo anno, laboratori applicativi e moduli caratterizzanti su ${titolo}, tirocinio o project work e prova finale.`,
   };
 }
 
@@ -697,27 +694,24 @@ const ATTITUDINI_DISPONIBILI = [
 ];
 
 export default function App() {
-  // Autenticazione & Ruolo (1.2, 1.3, 1.4, 5.1)
+  // Accesso diretto come studente
   const [utente, setUtente] = useState(null);
-  const [ruoloScelto, setRuoloScelto] = useState('studente');
   const [etaConfermata, setEtaConfermata] = useState(false);
   const [emailInput, setEmailInput] = useState('');
-  const [nomeScuolaInput, setNomeScuolaInput] = useState('');
-  const [richiestaScuolaInviata, setRichiestaScuolaInviata] = useState(false);
 
-  // Questionario iniziale + Profilazione progressiva (2.1, 2.3, 2.4, 2.5, 3.1)
+  // Questionario iniziale + Profilazione progressiva
   const [quizCompletato, setQuizCompletato] = useState(false);
   const [stepQuiz, setStepQuiz] = useState(0);
   const [risposteQuiz, setRisposteQuiz] = useState({
     areeInteresse: ['Informatica, AI & Dati'],
-    attitudinePrincipale: 'Logica, Codice & Dati',
+    attitudiniPrincipali: ['Logica, Codice & Dati'],
     tipologiaPreferita: 'Triennale',
-    preferenzaLingua: 'Qualsiasi',
+    preferenzaLingua: 'Italiano o Inglese',
     ateneoPreferito: 'Tutti',
   });
   const [bonusProgressivo, setBonusProgressivo] = useState({});
 
-  // Navigazione in basso & Filtri (3.3, 3.4, 4.1, 4.2, 4.4)
+  // Navigazione inferiore (Feed Corsi e Il mio Profilo)
   const [tab, setTab] = useState('feed');
   const [mostraFiltri, setMostraFiltri] = useState(false);
   const [ricerca, setRicerca] = useState('');
@@ -727,44 +721,38 @@ export default function App() {
   const [soloOpenDay, setSoloOpenDay] = useState(false);
   const [limiteMostrati, setLimiteMostrati] = useState(30);
 
-  // Interazioni studente (4.2, 5.4, 6.2)
+  // Panoramica completa corso o Profilo Ateneo stile TikTok
+  const [corsoSelezionatoId, setCorsoSelezionatoId] = useState(null);
+  const [ateneoSelezionato, setAteneoSelezionato] = useState(null);
+  const [offertaAteneoTab, setOffertaAteneoTab] = useState('Tutti');
+  const [areaAteneoTab, setAreaAteneoTab] = useState('Tutte');
+
+  // Interazioni studente & Attività
   const [likeIds, setLikeIds] = useState([]);
   const [salvatiIds, setSalvatiIds] = useState([]);
   const [richiesteContatto, setRichiesteContatto] = useState([]);
-  const [notifiche, setNotifiche] = useState([
-    'Profilazione attiva: scorri verso il basso per vedere i corsi dal più affine al più lontano.',
+  const [attivita, setAttivita] = useState([
+    'Profilo studente attivato: i corsi sono ordinati dal più affine al più lontano.',
   ]);
 
-  // Area Scuole (account unico, materiali, nuovi contenuti - 1.4, 4.4, 5.2, 6.1)
-  const [corsiExtraScuola, setCorsiExtraScuola] = useState([]);
-  const [nuovoTitoloCorso, setNuovoTitoloCorso] = useState('');
-  const [nuovaAreaCorso, setNuovaAreaCorso] = useState('Informatica, AI & Dati');
-  const [nuovaCatCorso, setNuovaCatCorso] = useState('Triennale');
-  const [documentiScuola, setDocumentiScuola] = useState([
-    'Bando_Ammissione_2026_2027.pdf',
-    'Guida_Piani_di_Studio_e_OpenDay.pdf',
-  ]);
-  const [nuovoDocNome, setNuovoDocNome] = useState('');
+  const registraAttivita = (testo) => {
+    setAttivita((prev) => [testo, ...prev]);
+  };
 
-  const tuttiICorsi = useMemo(
-    () => [...corsiExtraScuola, ...CATALOGO_CORSI],
-    [corsiExtraScuola]
-  );
-
-  // Algoritmo di compatibilità per singolo corso (dal più vicino al più lontano)
+  // Ordinamento dal più affine al più lontano
   const corsiOrdinatiPerAffinita = useMemo(() => {
     const areeLiked = new Set(
-      tuttiICorsi.filter((c) => likeIds.includes(c.id)).map((c) => c.area)
+      CATALOGO_CORSI.filter((c) => likeIds.includes(c.id)).map((c) => c.area)
     );
 
     const calcolaScore = (corso) => {
-      let score = 28;
+      let score = 26;
 
       const idxArea = risposteQuiz.areeInteresse.indexOf(corso.area);
-      if (idxArea === 0) score += 36;
-      else if (idxArea > 0) score += 26;
+      if (idxArea === 0) score += 35;
+      else if (idxArea > 0) score += 25;
 
-      if (corso.attitudine === risposteQuiz.attitudinePrincipale) {
+      if (risposteQuiz.attitudiniPrincipali.includes(corso.attitudine)) {
         score += 20;
       }
 
@@ -777,11 +765,12 @@ export default function App() {
         score -= 12;
       }
 
-      if (
-        risposteQuiz.preferenzaLingua === 'Inglese' &&
-        corso.lingua.includes('Inglese')
-      ) {
-        score += 5;
+      if (risposteQuiz.preferenzaLingua === 'Inglese') {
+        if (corso.lingua.includes('Inglese')) score += 6;
+        else score -= 6;
+      } else if (risposteQuiz.preferenzaLingua === 'Italiano') {
+        if (corso.lingua === 'Italiano') score += 6;
+        else score -= 4;
       }
 
       if (
@@ -801,13 +790,11 @@ export default function App() {
       return Math.max(12, Math.min(99, score));
     };
 
-    return tuttiICorsi
-      .map((corso) => ({
-        ...corso,
-        compatibilita: calcolaScore(corso),
-      }))
-      .sort((a, b) => b.compatibilita - a.compatibilita);
-  }, [tuttiICorsi, risposteQuiz, bonusProgressivo, likeIds]);
+    return CATALOGO_CORSI.map((corso) => ({
+      ...corso,
+      compatibilita: calcolaScore(corso),
+    })).sort((a, b) => b.compatibilita - a.compatibilita);
+  }, [risposteQuiz, bonusProgressivo, likeIds]);
 
   const corsiFeedFiltrati = useMemo(() => {
     return corsiOrdinatiPerAffinita.filter((c) => {
@@ -839,6 +826,23 @@ export default function App() {
     [corsiFeedFiltrati, limiteMostrati]
   );
 
+  const corsoDettaglio = useMemo(
+    () =>
+      corsiOrdinatiPerAffinita.find((c) => c.id === corsoSelezionatoId) || null,
+    [corsiOrdinatiPerAffinita, corsoSelezionatoId]
+  );
+
+  const corsiAteneoSelezionato = useMemo(() => {
+    if (!ateneoSelezionato) return [];
+    return corsiOrdinatiPerAffinita.filter((c) => {
+      const okAteneo = c.ateneo === ateneoSelezionato;
+      const okOfferta =
+        offertaAteneoTab === 'Tutti' || c.categoria === offertaAteneoTab;
+      const okArea = areaAteneoTab === 'Tutte' || c.area === areaAteneoTab;
+      return okAteneo && okOfferta && okArea;
+    });
+  }, [corsiOrdinatiPerAffinita, ateneoSelezionato, offertaAteneoTab, areaAteneoTab]);
+
   const toggleAreaQuiz = (area) => {
     setRisposteQuiz((prev) => {
       const esiste = prev.areeInteresse.includes(area);
@@ -852,14 +856,31 @@ export default function App() {
     });
   };
 
+  const toggleAttitudineQuiz = (att) => {
+    setRisposteQuiz((prev) => {
+      const esiste = prev.attitudiniPrincipali.includes(att);
+      if (esiste) {
+        if (prev.attitudiniPrincipali.length === 1) return prev;
+        return {
+          ...prev,
+          attitudiniPrincipali: prev.attitudiniPrincipali.filter((x) => x !== att),
+        };
+      }
+      if (prev.attitudiniPrincipali.length >= 3) return prev;
+      return {
+        ...prev,
+        attitudiniPrincipali: [...prev.attitudiniPrincipali, att],
+      };
+    });
+  };
+
   const toggleLike = (corso) => {
     setLikeIds((prev) => {
       const giaPresente = prev.includes(corso.id);
       if (!giaPresente) {
-        setNotifiche((n) => [
-          `Hai messo Mi piace a "${corso.titolo}" (${corso.ateneo}): affinità aggiornata.`,
-          ...n,
-        ]);
+        registraAttivita(`Like su "${corso.titolo}" (${corso.ateneo}).`);
+      } else {
+        registraAttivita(`Rimosso like da "${corso.titolo}".`);
       }
       return giaPresente
         ? prev.filter((x) => x !== corso.id)
@@ -867,10 +888,18 @@ export default function App() {
     });
   };
 
-  const toggleSalva = (id) => {
-    setSalvatiIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+  const toggleSalva = (corso) => {
+    setSalvatiIds((prev) => {
+      const giaPresente = prev.includes(corso.id);
+      if (!giaPresente) {
+        registraAttivita(`Salvato nei preferiti "${corso.titolo}" (${corso.ateneo}).`);
+      } else {
+        registraAttivita(`Rimosso dai preferiti "${corso.titolo}".`);
+      }
+      return giaPresente
+        ? prev.filter((x) => x !== corso.id)
+        : [...prev, corso.id];
+    });
   };
 
   const inviaRichiestaEsplicita = (corso) => {
@@ -880,14 +909,10 @@ export default function App() {
         corsoId: corso.id,
         titolo: corso.titolo,
         ateneo: corso.ateneo,
-        data: 'Oggi',
       },
       ...prev,
     ]);
-    setNotifiche((prev) => [
-      `Richiesta di contatto inviata per "${corso.titolo}" (${corso.ateneo}).`,
-      ...prev,
-    ]);
+    registraAttivita(`Richiesta informazioni inviata per "${corso.titolo}" (${corso.ateneo}).`);
   };
 
   const raffinaProfiloInFeed = (areaScelta) => {
@@ -895,13 +920,27 @@ export default function App() {
       ...prev,
       [areaScelta]: (prev[areaScelta] || 0) + 8,
     }));
-    setNotifiche((prev) => [
-      `Profilazione progressiva: aumentata affinità per l'area "${areaScelta}".`,
-      ...prev,
-    ]);
+    registraAttivita(`Aumentata priorità nel feed per l'area "${areaScelta}".`);
   };
 
-  // 1. SCHERMATA DI ACCESSO
+  const apriProfiloAteneo = (nomeAteneo) => {
+    setCorsoSelezionatoId(null);
+    setAteneoSelezionato(nomeAteneo);
+    setOffertaAteneoTab('Tutti');
+    setAreaAteneoTab('Tutte');
+  };
+
+  const esciDaAccount = () => {
+    setUtente(null);
+    setEtaConfermata(false);
+    setQuizCompletato(false);
+    setStepQuiz(0);
+    setCorsoSelezionatoId(null);
+    setAteneoSelezionato(null);
+    setTab('feed');
+  };
+
+  // 1. AREA DI ACCESSO (Solo accesso studente, mail personale nome.cognome@gmail.com)
   if (!utente) {
     return (
       <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center p-4">
@@ -920,156 +959,81 @@ export default function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
-            <button
-              type="button"
-              onClick={() => setRuoloScelto('studente')}
-              className={`py-2 text-sm font-semibold rounded-lg transition ${
-                ruoloScelto === 'studente'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600'
-              }`}
-            >
-              Sono uno Studente
-            </button>
-            <button
-              type="button"
-              onClick={() => setRuoloScelto('scuola')}
-              className={`py-2 text-sm font-semibold rounded-lg transition ${
-                ruoloScelto === 'scuola'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600'
-              }`}
-            >
-              Area Università / Scuola
-            </button>
-          </div>
-
-          {ruoloScelto === 'studente' ? (
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Email studente
-                </label>
-                <input
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="nome.cognome@studenti.it"
-                  className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl"
-                />
-              </div>
-
-              <label className="flex items-start gap-2.5 text-sm text-gray-700 bg-blue-50/60 p-3.5 rounded-xl border border-blue-100">
-                <input
-                  type="checkbox"
-                  checked={etaConfermata}
-                  onChange={(e) => setEtaConfermata(e.target.checked)}
-                  className="mt-1"
-                />
-                <span>
-                  Confermo di avere <strong>almeno 14 anni</strong> (utenti under 14 esclusi nella prima versione).
-                </span>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Email personale
               </label>
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="nome.cognome@gmail.com"
+                className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl"
+              />
+            </div>
 
+            <label className="flex items-start gap-2.5 text-sm text-gray-700 bg-blue-50/60 p-3.5 rounded-xl border border-blue-100">
+              <input
+                type="checkbox"
+                checked={etaConfermata}
+                onChange={(e) => setEtaConfermata(e.target.checked)}
+                className="mt-1"
+              />
+              <span>
+                Confermo di avere <strong>almeno 14 anni</strong>.
+              </span>
+            </label>
+
+            <button
+              type="button"
+              disabled={!etaConfermata}
+              onClick={() => {
+                setUtente({
+                  nome: emailInput || 'nome.cognome@gmail.com',
+                });
+                setQuizCompletato(false);
+                setStepQuiz(0);
+              }}
+              className="w-full py-3 px-4 rounded-xl font-semibold text-white bg-[#1D4ED8] disabled:opacity-40 hover:bg-blue-800 transition"
+            >
+              Continua con Email e Password
+            </button>
+
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 disabled={!etaConfermata}
                 onClick={() => {
-                  setUtente({
-                    nome: emailInput || 'Studente Demo',
-                    ruolo: 'studente',
-                  });
+                  setUtente({ nome: 'nome.cognome@gmail.com' });
                   setQuizCompletato(false);
                   setStepQuiz(0);
                 }}
-                className="w-full py-3 px-4 rounded-xl font-semibold text-white bg-[#1D4ED8] disabled:opacity-40 hover:bg-blue-800 transition"
+                className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40"
               >
-                Continua con Email e Password
+                Accedi con Google
               </button>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  disabled={!etaConfermata}
-                  onClick={() => {
-                    setUtente({ nome: 'Studente Google', ruolo: 'studente' });
-                    setQuizCompletato(false);
-                    setStepQuiz(0);
-                  }}
-                  className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40"
-                >
-                  Accedi con Google
-                </button>
-                <button
-                  type="button"
-                  disabled={!etaConfermata}
-                  onClick={() => {
-                    setUtente({ nome: 'Studente Apple', ruolo: 'studente' });
-                    setQuizCompletato(false);
-                    setStepQuiz(0);
-                  }}
-                  className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40"
-                >
-                  Accedi con Apple
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <p className="text-xs text-gray-600 bg-gray-50 p-3 rounded-xl border border-gray-200">
-                Ogni istituto dispone di <strong>un account unico</strong>. Le nuove iscrizioni sono soggette ad approvazione tecnica prima della pubblicazione dei corsi.
-              </p>
-
               <button
                 type="button"
+                disabled={!etaConfermata}
                 onClick={() => {
-                  setUtente({
-                    nome: 'Politecnico di Milano (Account Approvato)',
-                    ruolo: 'scuola',
-                  });
-                  setTab('scuola');
+                  setUtente({ nome: 'nome.cognome@gmail.com' });
+                  setQuizCompletato(false);
+                  setStepQuiz(0);
                 }}
-                className="w-full py-3 px-4 rounded-xl font-semibold text-white bg-[#111827] hover:bg-gray-800 transition"
+                className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40"
               >
-                Accedi come Ateneo Approvato (Demo)
+                Accedi con Apple
               </button>
-
-              <div className="pt-3 border-t border-gray-100 space-y-2.5">
-                <p className="text-xs font-semibold text-gray-700">
-                  Oppure invia richiesta di iscrizione nuovo istituto:
-                </p>
-                <input
-                  type="text"
-                  value={nomeScuolaInput}
-                  onChange={(e) => setNomeScuolaInput(e.target.value)}
-                  placeholder="Nome Università / ITS / Accademia..."
-                  className="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (nomeScuolaInput.trim()) setRichiestaScuolaInviata(true);
-                  }}
-                  className="w-full py-2 px-3 rounded-xl text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-900"
-                >
-                  Invia richiesta di iscrizione
-                </button>
-                {richiestaScuolaInviata && (
-                  <p className="text-xs text-emerald-700 font-medium">
-                    Richiesta inviata per &ldquo;{nomeScuolaInput}&rdquo;: in attesa di approvazione.
-                  </p>
-                )}
-              </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     );
   }
 
-  // 2. QUESTIONARIO INIZIALE DI PROFILAZIONE STUDENTE
-  if (utente.ruolo === 'studente' && !quizCompletato) {
+  // 2. QUESTIONARIO DI PROFILAZIONE
+  if (!quizCompletato) {
     return (
       <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center p-4">
         <div className="w-full max-w-2xl bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -1085,7 +1049,7 @@ export default function App() {
                   Questionario di Orientamento
                 </h1>
                 <p className="text-xs text-gray-500">
-                  Step {stepQuiz + 1} di 3 • Ordineremo i {tuttiICorsi.length} corsi dal più affine al più lontano
+                  Step {stepQuiz + 1} di 3
                 </p>
               </div>
             </div>
@@ -1098,10 +1062,10 @@ export default function App() {
             <div className="space-y-4">
               <div>
                 <h2 className="text-base font-bold text-gray-900">
-                  1. Quali aree di interesse e passioni ti attirano di più?
+                  Quali aree di interesse e passioni ti attirano di più?
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Puoi selezionare una o più aree: la prima scelta avrà il peso maggiore nel feed.
+                  Puoi selezionare una o più aree.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1130,28 +1094,28 @@ export default function App() {
             <div className="space-y-4">
               <div>
                 <h2 className="text-base font-bold text-gray-900">
-                  2. Qual è la tua attitudine e competenza principale?
+                  Quali sono le tue attitudini e competenze principali?
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Ci serve per abbinarti ai corsi specifici più in linea con il tuo metodo.
+                  Puoi scegliere fino a tre risposte ({risposteQuiz.attitudiniPrincipali.length}/3 selezionate).
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {ATTITUDINI_DISPONIBILI.map((att) => {
-                  const sel = risposteQuiz.attitudinePrincipale === att;
+                  const sel = risposteQuiz.attitudiniPrincipali.includes(att);
+                  const bloccata =
+                    !sel && risposteQuiz.attitudiniPrincipali.length >= 3;
                   return (
                     <button
                       key={att}
                       type="button"
-                      onClick={() =>
-                        setRisposteQuiz((p) => ({
-                          ...p,
-                          attitudinePrincipale: att,
-                        }))
-                      }
+                      disabled={bloccata}
+                      onClick={() => toggleAttitudineQuiz(att)}
                       className={`p-3.5 rounded-xl border text-left text-sm font-medium transition ${
                         sel
                           ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] font-semibold'
+                          : bloccata
+                          ? 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed'
                           : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                       }`}
                     >
@@ -1166,7 +1130,7 @@ export default function App() {
           {stepQuiz === 2 && (
             <div className="space-y-4">
               <h2 className="text-base font-bold text-gray-900">
-                3. Che livello di percorso e ateneo stai cercando?
+                Che livello di percorso e ateneo stai cercando?
               </h2>
 
               <div className="space-y-2">
@@ -1213,9 +1177,9 @@ export default function App() {
                     }
                     className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl bg-white"
                   >
-                    <option value="Tutti">Tutti gli atenei (PoliMi, Bicocca, UniMi)</option>
+                    <option value="Tutti">Tutti gli atenei</option>
                     <option value="PoliMi">Politecnico di Milano (PoliMi)</option>
-                    <option value="Bicocca">Università Milano-Bicocca</option>
+                    <option value="Bicocca">Università degli Studi di Milano-Bicocca</option>
                     <option value="UniMi">Università degli Studi di Milano (UniMi)</option>
                   </select>
                 </div>
@@ -1234,8 +1198,9 @@ export default function App() {
                     }
                     className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl bg-white"
                   >
-                    <option value="Qualsiasi">Italiano o Inglese</option>
-                    <option value="Inglese">Preferenza corsi in Inglese</option>
+                    <option value="Italiano">Italiano</option>
+                    <option value="Inglese">Inglese</option>
+                    <option value="Italiano o Inglese">Italiano o Inglese</option>
                   </select>
                 </div>
               </div>
@@ -1265,11 +1230,13 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setQuizCompletato(true);
+                  setCorsoSelezionatoId(null);
+                  setAteneoSelezionato(null);
                   setTab('feed');
                 }}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-blue-800 flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white hover:bg-blue-800"
               >
-                <Sparkles className="w-4 h-4" /> Vai ai corsi ordinati per te
+                Vai ai corsi ordinati per te
               </button>
             )}
           </div>
@@ -1278,10 +1245,10 @@ export default function App() {
     );
   }
 
-  // 3. APPLICAZIONE PRINCIPALE CON FEED SCORREVOLE VERTICALE E BARRA IN BASSO
+  // 3. APPLICAZIONE PRINCIPALE
   return (
     <div className="h-screen flex flex-col bg-[#F7F8FA] text-[#111827] overflow-hidden">
-      {/* HEADER PULITO (Solo brand, contatore e filtri rapidi) */}
+      {/* HEADER */}
       <header className="shrink-0 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
         <div className="flex items-center gap-2.5">
           <img
@@ -1295,7 +1262,7 @@ export default function App() {
           </span>
         </div>
 
-        {utente.ruolo === 'studente' && tab === 'feed' && (
+        {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -1322,70 +1289,350 @@ export default function App() {
         )}
       </header>
 
-      {/* PANNELLO FILTRI A SCOMPARSA */}
-      {utente.ruolo === 'studente' && tab === 'feed' && mostraFiltri && (
-        <div className="shrink-0 bg-white border-b border-gray-200 px-4 py-3 z-20 shadow-sm">
-          <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            <div className="relative">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                value={ricerca}
-                onChange={(e) => setRicerca(e.target.value)}
-                placeholder="Cerca corso..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl"
+      {/* PANNELLO FILTRI */}
+      {tab === 'feed' &&
+        !corsoDettaglio &&
+        !ateneoSelezionato &&
+        mostraFiltri && (
+          <div className="shrink-0 bg-white border-b border-gray-200 px-4 py-3 z-20 shadow-sm">
+            <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div className="relative">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={ricerca}
+                  onChange={(e) => setRicerca(e.target.value)}
+                  placeholder="Cerca corso..."
+                  className="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl"
+                />
+              </div>
+
+              <select
+                value={filtroAteneo}
+                onChange={(e) => setFiltroAteneo(e.target.value)}
+                className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+              >
+                <option value="Tutti">Tutti gli atenei</option>
+                <option value="PoliMi">PoliMi</option>
+                <option value="Bicocca">Bicocca</option>
+                <option value="UniMi">UniMi</option>
+              </select>
+
+              <select
+                value={filtroCategoria}
+                onChange={(e) => setFiltroCategoria(e.target.value)}
+                className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+              >
+                <option value="Tutte">Tutte le tipologie</option>
+                <option value="Triennale">Triennale</option>
+                <option value="Ciclo Unico">Ciclo Unico</option>
+                <option value="Magistrale">Magistrale</option>
+              </select>
+
+              <select
+                value={filtroArea}
+                onChange={(e) => setFiltroArea(e.target.value)}
+                className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+              >
+                <option value="Tutte">Tutte le aree</option>
+                {AREE_DISPONIBILI.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+
+              <label className="flex items-center gap-2 text-xs text-gray-700 sm:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={soloOpenDay}
+                  onChange={(e) => setSoloOpenDay(e.target.checked)}
+                />
+                Solo corsi con Open Day attivo
+              </label>
+            </div>
+          </div>
+        )}
+
+      {/* PANORAMICA COMPLETA DEL CORSO */}
+      {tab === 'feed' && corsoDettaglio && (
+        <main className="flex-1 overflow-y-auto px-3 sm:px-4 py-3">
+          <div className="max-w-2xl mx-auto bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-sm pb-6">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setCorsoSelezionatoId(null)}
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-4 h-4" /> Torna ai corsi
+              </button>
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1D4ED8] text-white">
+                {corsoDettaglio.compatibilita}% compatibile
+              </span>
+            </div>
+
+            <div className="relative h-64 sm:h-72 bg-gray-900">
+              <img
+                src={corsoDettaglio.media}
+                alt={corsoDettaglio.titolo}
+                className="w-full h-full object-cover"
               />
             </div>
 
-            <select
-              value={filtroAteneo}
-              onChange={(e) => setFiltroAteneo(e.target.value)}
-              className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
-            >
-              <option value="Tutti">Tutti gli atenei</option>
-              <option value="PoliMi">PoliMi</option>
-              <option value="Bicocca">Bicocca</option>
-              <option value="UniMi">UniMi</option>
-            </select>
+            <div className="p-5 sm:p-6 space-y-5">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => apriProfiloAteneo(corsoDettaglio.ateneo)}
+                  className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8] hover:underline flex items-center gap-1.5 text-left"
+                >
+                  <GraduationCap className="w-4 h-4 shrink-0" />
+                  {corsoDettaglio.ateneo}
+                </button>
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
+                  {corsoDettaglio.titolo}
+                </h1>
+                <p className="text-xs text-gray-500 mt-1.5">
+                  {corsoDettaglio.categoria} • {corsoDettaglio.area} •{' '}
+                  {corsoDettaglio.durata} • {corsoDettaglio.lingua}
+                  {corsoDettaglio.openDay ? ' • Open Day aperto' : ''}
+                </p>
+              </div>
 
-            <select
-              value={filtroCategoria}
-              onChange={(e) => setFiltroCategoria(e.target.value)}
-              className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
-            >
-              <option value="Tutte">Tutte le tipologie</option>
-              <option value="Triennale">Triennale</option>
-              <option value="Ciclo Unico">Ciclo Unico</option>
-              <option value="Magistrale">Magistrale</option>
-            </select>
+              <div className="space-y-3 text-sm text-gray-700">
+                <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                  <p className="font-bold text-gray-900 mb-1">Descrizione del corso</p>
+                  <p>{corsoDettaglio.descrizione}</p>
+                </div>
 
-            <select
-              value={filtroArea}
-              onChange={(e) => setFiltroArea(e.target.value)}
-              className="px-3 py-2 text-xs border border-gray-200 rounded-xl bg-white"
-            >
-              <option value="Tutte">Tutte le aree</option>
-              {AREE_DISPONIBILI.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
+                <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                  <p className="font-bold text-gray-900 mb-1">Piano di studio e laboratori</p>
+                  <p>{corsoDettaglio.pianoStudio}</p>
+                </div>
 
-            <label className="flex items-center gap-2 text-xs text-gray-700 sm:col-span-2">
-              <input
-                type="checkbox"
-                checked={soloOpenDay}
-                onChange={(e) => setSoloOpenDay(e.target.checked)}
-              />
-              Solo corsi con Open Day attivo
-            </label>
+                <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                  <p className="font-bold text-gray-900 mb-1">Sbocchi professionali</p>
+                  <p>{corsoDettaglio.sbocchi}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Like"
+                    onClick={() => toggleLike(corsoDettaglio)}
+                    className={`p-2.5 rounded-xl border transition ${
+                      likeIds.includes(corsoDettaglio.id)
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    <Heart className="w-5 h-5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Salva"
+                    onClick={() => toggleSalva(corsoDettaglio)}
+                    className={`p-2.5 rounded-xl border transition ${
+                      salvatiIds.includes(corsoDettaglio.id)
+                        ? 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
+                        : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    <Bookmark className="w-5 h-5" />
+                  </button>
+
+                  <a
+                    href={corsoDettaglio.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Maps"
+                    className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
+                  >
+                    <MapPin className="w-5 h-5" />
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Richiedi info"
+                  onClick={() => inviaRichiestaEsplicita(corsoDettaglio)}
+                  disabled={richiesteContatto.some(
+                    (r) => r.corsoId === corsoDettaglio.id
+                  )}
+                  className="p-2.5 px-4 rounded-xl bg-[#1D4ED8] text-white disabled:bg-emerald-600 flex items-center justify-center"
+                >
+                  {richiesteContatto.some(
+                    (r) => r.corsoId === corsoDettaglio.id
+                  ) ? (
+                    <CheckCircle2 className="w-5 h-5" />
+                  ) : (
+                    <Send className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        </main>
       )}
 
-      {/* CONTENUTO CENTRALE */}
-      {utente.ruolo === 'studente' && tab === 'feed' && (
+      {/* PROFILO ATENEO STILE TIKTOK */}
+      {tab === 'feed' && !corsoDettaglio && ateneoSelezionato && (
+        <main className="flex-1 overflow-y-auto px-3 sm:px-4 py-3">
+          <div className="max-w-2xl mx-auto space-y-4 pb-6">
+            <div className="bg-white border border-gray-200 rounded-3xl p-5 space-y-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAteneoSelezionato(null)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center gap-1.5"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Indietro
+                </button>
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-[#1D4ED8]">
+                  {corsiAteneoSelezionato.length} corsi
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3.5">
+                <div className="w-14 h-14 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-7 h-7" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold text-gray-900">
+                    {ateneoSelezionato}
+                  </h1>
+                  <p className="text-xs text-gray-500">
+                    Offerta formativa suddivisa per percorso e area, ordinata per affinità
+                  </p>
+                </div>
+              </div>
+
+              {/* Offerta formativa (Triennali, Ciclo Unico, Magistrali) */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
+                  Offerta formativa
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['Tutti', 'Triennale', 'Ciclo Unico', 'Magistrale'].map(
+                    (cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setOffertaAteneoTab(cat)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                          offertaAteneoTab === cat
+                            ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                            : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                        }`}
+                      >
+                        {cat === 'Tutti' ? 'Tutti i percorsi' : cat}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+
+              {/* Suddivisione per area */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
+                  Area disciplinare
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['Tutte', ...AREE_DISPONIBILI].map((area) => (
+                    <button
+                      key={area}
+                      type="button"
+                      onClick={() => setAreaAteneoTab(area)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                        areaAteneoTab === area
+                          ? 'bg-gray-900 text-white border-gray-900'
+                          : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                      }`}
+                    >
+                      {area === 'Tutte' ? 'Tutte le aree' : area}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {corsiAteneoSelezionato.length === 0 ? (
+              <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center text-sm text-gray-500">
+                Nessun corso per questa combinazione di offerta formativa e area.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {corsiAteneoSelezionato.map((corso, idx) => (
+                  <div
+                    key={corso.id}
+                    onClick={() => setCorsoSelezionatoId(corso.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setCorsoSelezionatoId(corso.id);
+                      }
+                    }}
+                    className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-blue-300 transition cursor-pointer flex items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-[#1D4ED8]">
+                          #{idx + 1} • {corso.compatibilita}%
+                        </span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-medium">
+                          {corso.categoria}
+                        </span>
+                        <span className="text-xs text-gray-500">{corso.area}</span>
+                      </div>
+                      <h2 className="text-base font-bold text-gray-900">
+                        {corso.titolo}
+                      </h2>
+                    </div>
+
+                    <div
+                      className="flex items-center gap-1.5 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        aria-label="Like"
+                        onClick={() => toggleLike(corso)}
+                        className={`p-2 rounded-xl border ${
+                          likeIds.includes(corso.id)
+                            ? 'bg-rose-50 border-rose-200 text-rose-700'
+                            : 'bg-gray-50 border-gray-200 text-gray-600'
+                        }`}
+                      >
+                        <Heart className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Salva"
+                        onClick={() => toggleSalva(corso)}
+                        className={`p-2 rounded-xl border ${
+                          salvatiIds.includes(corso.id)
+                            ? 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
+                            : 'bg-gray-50 border-gray-200 text-gray-600'
+                        }`}
+                      >
+                        <Bookmark className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </main>
+      )}
+
+      {/* FEED PRINCIPALE SCORREVOLE */}
+      {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
         <main className="flex-1 overflow-y-auto snap-feed px-3 sm:px-4 py-3 space-y-4">
           <div className="max-w-xl mx-auto space-y-4 pb-6">
             {corsiVisibili.length === 0 ? (
@@ -1396,9 +1643,9 @@ export default function App() {
               corsiVisibili.map((corso, idx) => (
                 <article
                   key={corso.id}
-                  className="snap-card bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-sm flex flex-col"
+                  onClick={() => setCorsoSelezionatoId(corso.id)}
+                  className="snap-card bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer hover:border-blue-200 transition"
                 >
-                  {/* Immagine o Video */}
                   <div className="relative h-64 sm:h-72 bg-gray-900">
                     {corso.usaVideo ? (
                       <video
@@ -1408,6 +1655,7 @@ export default function App() {
                         muted
                         loop
                         playsInline
+                        onClick={(e) => e.stopPropagation()}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -1436,17 +1684,25 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Dettagli corso */}
                   <div className="p-4 sm:p-5 space-y-3.5">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8] flex items-center gap-1.5">
-                        <GraduationCap className="w-4 h-4 shrink-0" /> {corso.ateneo}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          apriProfiloAteneo(corso.ateneo);
+                        }}
+                        className="text-xs font-bold uppercase tracking-wide text-[#1D4ED8] hover:underline flex items-center gap-1.5 text-left"
+                      >
+                        <GraduationCap className="w-4 h-4 shrink-0" />
+                        {corso.ateneo}
+                      </button>
                       <h2 className="text-lg sm:text-xl font-bold text-gray-900 mt-1">
                         {corso.titolo}
                       </h2>
                       <p className="text-xs text-gray-500 mt-1">
-                        <strong>{corso.area}</strong> • {corso.durata} • {corso.lingua}
+                        <strong>{corso.area}</strong> • {corso.durata} •{' '}
+                        {corso.lingua}
                         {corso.openDay ? ' • Open Day aperto' : ''}
                       </p>
                       <p className="text-sm text-gray-600 mt-2">
@@ -1454,68 +1710,73 @@ export default function App() {
                       </p>
                     </div>
 
-                    {/* Azioni rapide stile social */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                    {/* Solo icone (senza scritte Like, Salva, Maps, Richiedi info) */}
+                    <div
+                      className="flex items-center justify-between gap-2 pt-3 border-t border-gray-100"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
+                          aria-label="Like"
                           onClick={() => toggleLike(corso)}
-                          className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 border transition ${
+                          className={`p-2.5 rounded-xl border transition ${
                             likeIds.includes(corso.id)
                               ? 'bg-rose-50 border-rose-200 text-rose-700'
                               : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
                           }`}
                         >
-                          <Heart className="w-4 h-4" /> Like
+                          <Heart className="w-5 h-5" />
                         </button>
 
                         <button
                           type="button"
-                          onClick={() => toggleSalva(corso.id)}
-                          className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 border transition ${
+                          aria-label="Salva"
+                          onClick={() => toggleSalva(corso)}
+                          className={`p-2.5 rounded-xl border transition ${
                             salvatiIds.includes(corso.id)
                               ? 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
                               : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
                           }`}
                         >
-                          <Bookmark className="w-4 h-4" /> Salva
+                          <Bookmark className="w-5 h-5" />
                         </button>
 
                         <a
                           href={corso.mapsUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
+                          aria-label="Maps"
+                          className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
                         >
-                          <MapPin className="w-4 h-4" /> Maps
+                          <MapPin className="w-5 h-5" />
                         </a>
                       </div>
 
                       <button
                         type="button"
+                        aria-label="Richiedi info"
                         onClick={() => inviaRichiestaEsplicita(corso)}
                         disabled={richiesteContatto.some(
                           (r) => r.corsoId === corso.id
                         )}
-                        className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1D4ED8] text-white disabled:bg-emerald-600 flex items-center gap-1.5"
+                        className="p-2.5 px-4 rounded-xl bg-[#1D4ED8] text-white disabled:bg-emerald-600 flex items-center justify-center"
                       >
                         {richiesteContatto.some(
                           (r) => r.corsoId === corso.id
                         ) ? (
-                          <>
-                            <CheckCircle2 className="w-4 h-4" /> Inviato
-                          </>
+                          <CheckCircle2 className="w-5 h-5" />
                         ) : (
-                          <>
-                            <Send className="w-4 h-4" /> Richiedi info
-                          </>
+                          <Send className="w-5 h-5" />
                         )}
                       </button>
                     </div>
 
-                    {/* Micro-profilazione progressiva ogni 4 card */}
                     {(idx + 1) % 4 === 0 && (
-                      <div className="bg-blue-50/70 border border-blue-100 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-blue-50/70 border border-blue-100 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2"
+                      >
                         <span className="text-xs text-gray-700">
                           Ti piacciono i corsi in <strong>{corso.area}</strong>?
                         </span>
@@ -1546,45 +1807,27 @@ export default function App() {
         </main>
       )}
 
-      {/* TAB NOTIFICHE INTERNE */}
-      {utente.ruolo === 'studente' && tab === 'notifiche' && (
+      {/* SEZIONE IL MIO PROFILO */}
+      {tab === 'profilo' && (
         <main className="flex-1 overflow-y-auto p-4">
-          <div className="max-w-xl mx-auto bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-            <h2 className="text-base font-bold flex items-center gap-2">
-              <Bell className="w-5 h-5 text-[#1D4ED8]" /> Notifiche interne
-            </h2>
-            <ul className="space-y-2 text-sm text-gray-700">
-              {notifiche.map((n, idx) => (
-                <li
-                  key={idx}
-                  className="p-3 rounded-xl bg-gray-50 border border-gray-100"
-                >
-                  {n}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </main>
-      )}
-
-      {/* TAB IL MIO PROFILO (Preferiti, Like, Risposte Questionario) */}
-      {utente.ruolo === 'studente' && tab === 'profilo' && (
-        <main className="flex-1 overflow-y-auto p-4">
-          <div className="max-w-2xl mx-auto space-y-4 pb-6">
+          <div className="max-w-2xl mx-auto space-y-4 pb-8">
             <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-[#1D4ED8]" /> Il mio Profilo & Quiz
-                </h2>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold flex items-center gap-2">
+                    <ClipboardList className="w-5 h-5 text-[#1D4ED8]" /> Il mio Profilo
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5">{utente.nome}</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
                     setQuizCompletato(false);
                     setStepQuiz(0);
                   }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-blue-800"
                 >
-                  Modifica risposte
+                  Rifai il quiz
                 </button>
               </div>
 
@@ -1596,15 +1839,15 @@ export default function App() {
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                  <p className="text-xs text-gray-500">Attitudine principale</p>
+                  <p className="text-xs text-gray-500">Attitudini e competenze</p>
                   <p className="font-semibold mt-0.5">
-                    {risposteQuiz.attitudinePrincipale}
+                    {risposteQuiz.attitudiniPrincipali.join(', ')}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                  <p className="text-xs text-gray-500">Percorso preferito</p>
+                  <p className="text-xs text-gray-500">Percorso & Lingua</p>
                   <p className="font-semibold mt-0.5">
-                    {risposteQuiz.tipologiaPreferita}
+                    {risposteQuiz.tipologiaPreferita} • {risposteQuiz.preferenzaLingua}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
@@ -1619,53 +1862,15 @@ export default function App() {
               </div>
             </div>
 
+            {/* Elenco corsi nei Like */}
             <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
               <h3 className="text-base font-bold">
-                Corsi salvati nei Preferiti ({salvatiIds.length})
-              </h3>
-              {salvatiIds.length === 0 ? (
-                <p className="text-sm text-gray-500">
-                  Nessun corso salvato. Tocca &ldquo;Salva&rdquo; sui corsi nel feed.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {corsiOrdinatiPerAffinita
-                    .filter((c) => salvatiIds.includes(c.id))
-                    .map((c) => (
-                      <div
-                        key={c.id}
-                        className="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-3"
-                      >
-                        <div>
-                          <p className="font-semibold text-sm">
-                            {c.titolo}{' '}
-                            <span className="text-xs text-[#1D4ED8]">
-                              ({c.compatibilita}%)
-                            </span>
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {c.ateneo} • {c.categoria}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleSalva(c.id)}
-                          className="text-xs px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200"
-                        >
-                          Rimuovi
-                        </button>
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
-
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-              <h3 className="text-base font-bold">
-                Corsi con Mi piace ({likeIds.length})
+                Corsi nei Like ({likeIds.length})
               </h3>
               {likeIds.length === 0 ? (
-                <p className="text-sm text-gray-500">Nessun Mi piace ancora.</p>
+                <p className="text-sm text-gray-500">
+                  Nessun corso nei Like.
+                </p>
               ) : (
                 <div className="space-y-2">
                   {corsiOrdinatiPerAffinita
@@ -1673,7 +1878,12 @@ export default function App() {
                     .map((c) => (
                       <div
                         key={c.id}
-                        className="p-3 rounded-xl border border-gray-200 flex items-center justify-between"
+                        onClick={() => {
+                          setCorsoSelezionatoId(c.id);
+                          setAteneoSelezionato(null);
+                          setTab('feed');
+                        }}
+                        className="p-3 rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer hover:bg-gray-50"
                       >
                         <div>
                           <p className="font-semibold text-sm">{c.titolo}</p>
@@ -1687,172 +1897,117 @@ export default function App() {
                 </div>
               )}
             </div>
-          </div>
-        </main>
-      )}
 
-      {/* AREA PRIVATA SCUOLE / ATENEI */}
-      {utente.ruolo === 'scuola' && (
-        <main className="flex-1 overflow-y-auto p-4">
-          <div className="max-w-2xl mx-auto space-y-4 pb-6">
-            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-bold">{utente.nome}</h2>
-                  <p className="text-xs text-gray-500">
-                    Account unico istituto • Gestione autonoma contenuti e materiali
-                  </p>
-                </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 flex items-center gap-1">
-                  <ShieldCheck className="w-4 h-4" /> Attivo
-                </span>
-              </div>
-
-              <div className="pt-3 border-t border-gray-100 space-y-3">
-                <h3 className="text-sm font-bold">
-                  Pubblica nuovo corso / Open Day nel feed studenti
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <input
-                    type="text"
-                    value={nuovoTitoloCorso}
-                    onChange={(e) => setNuovoTitoloCorso(e.target.value)}
-                    placeholder="Nome corso o Open Day..."
-                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl"
-                  />
-                  <select
-                    value={nuovaAreaCorso}
-                    onChange={(e) => setNuovaAreaCorso(e.target.value)}
-                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
-                  >
-                    {AREE_DISPONIBILI.map((a) => (
-                      <option key={a} value={a}>
-                        {a}
-                      </option>
+            {/* Elenco corsi nei Preferiti */}
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
+              <h3 className="text-base font-bold">
+                Corsi nei Preferiti ({salvatiIds.length})
+              </h3>
+              {salvatiIds.length === 0 ? (
+                <p className="text-sm text-gray-500">
+                  Nessun corso nei Preferiti.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {corsiOrdinatiPerAffinita
+                    .filter((c) => salvatiIds.includes(c.id))
+                    .map((c) => (
+                      <div
+                        key={c.id}
+                        className="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-3"
+                      >
+                        <div
+                          onClick={() => {
+                            setCorsoSelezionatoId(c.id);
+                            setAteneoSelezionato(null);
+                            setTab('feed');
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <p className="font-semibold text-sm">
+                            {c.titolo}{' '}
+                            <span className="text-xs text-[#1D4ED8]">
+                              ({c.compatibilita}%)
+                            </span>
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {c.ateneo} • {c.categoria}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleSalva(c)}
+                          className="text-xs px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200"
+                        >
+                          Rimuovi
+                        </button>
+                      </div>
                     ))}
-                  </select>
-                  <select
-                    value={nuovaCatCorso}
-                    onChange={(e) => setNuovaCatCorso(e.target.value)}
-                    className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-white"
-                  >
-                    <option value="Triennale">Triennale</option>
-                    <option value="Ciclo Unico">Ciclo Unico</option>
-                    <option value="Magistrale">Magistrale</option>
-                  </select>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!nuovoTitoloCorso.trim()) return;
-                    const nuovo = creaCorso(
-                      `custom-${Date.now()}`,
-                      'Politecnico di Milano (PoliMi)',
-                      nuovaCatCorso,
-                      nuovoTitoloCorso.trim(),
-                      { sponsorizzato: true, openDay: true }
-                    );
-                    nuovo.area = nuovaAreaCorso;
-                    setCorsiExtraScuola((prev) => [nuovo, ...prev]);
-                    setNuovoTitoloCorso('');
-                  }}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#1D4ED8] text-white flex items-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4" /> Pubblica nel feed
-                </button>
-              </div>
+              )}
             </div>
 
+            {/* Elenco delle mie attività */}
             <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
-              <h3 className="text-base font-bold flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#1D4ED8]" /> Documenti e materiali caricati
-              </h3>
-              <ul className="space-y-1.5 text-sm">
-                {documentiScuola.map((doc, idx) => (
+              <h3 className="text-base font-bold">Le mie attività</h3>
+              <ul className="space-y-2 text-sm text-gray-700">
+                {attivita.map((item, idx) => (
                   <li
                     key={idx}
-                    className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between"
+                    className="p-3 rounded-xl bg-gray-50 border border-gray-100"
                   >
-                    <span>{doc}</span>
-                    <ExternalLink className="w-4 h-4 text-gray-400" />
+                    {item}
                   </li>
                 ))}
               </ul>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={nuovoDocNome}
-                  onChange={(e) => setNuovoDocNome(e.target.value)}
-                  placeholder="Nome file PDF (es. Brochure_2026.pdf)"
-                  className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!nuovoDocNome.trim()) return;
-                    setDocumentiScuola((prev) => [...prev, nuovoDocNome.trim()]);
-                    setNuovoDocNome('');
-                  }}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-gray-900 text-white"
-                >
-                  Aggiungi
-                </button>
-              </div>
             </div>
+
+            {/* Pulsante Esci in fondo alla sezione profilo */}
+            <button
+              type="button"
+              onClick={esciDaAccount}
+              className="w-full py-3 px-4 rounded-2xl font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition flex items-center justify-center gap-2"
+            >
+              <LogOut className="w-4 h-4" /> Esci
+            </button>
           </div>
         </main>
       )}
 
-      {/* BARRA DI NAVIGAZIONE FISSA IN BASSO STILE TIKTOK / INSTAGRAM */}
+      {/* BARRA DI NAVIGAZIONE IN BASSO */}
       <nav
         aria-label="Navigazione inferiore"
         className="shrink-0 bg-white border-t border-gray-200 px-2 py-2 flex items-center justify-around z-30"
       >
-        {utente.ruolo === 'studente' ? (
-          <>
-            <button
-              type="button"
-              onClick={() => setTab('feed')}
-              className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-xs font-semibold transition ${
-                tab === 'feed' ? 'text-[#1D4ED8]' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              <Compass className="w-5 h-5" />
-              <span>Feed Corsi</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCorsoSelezionatoId(null);
+            setAteneoSelezionato(null);
+            setTab('feed');
+          }}
+          className={`flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-semibold transition ${
+            tab === 'feed'
+              ? 'text-[#1D4ED8]'
+              : 'text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <Compass className="w-5 h-5" />
+          <span>Feed Corsi</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => setTab('notifiche')}
-              className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-xs font-semibold transition relative ${
-                tab === 'notifiche' ? 'text-[#1D4ED8]' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              <Bell className="w-5 h-5" />
-              <span>Notifiche</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTab('profilo')}
-              className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-xs font-semibold transition ${
-                tab === 'profilo' ? 'text-[#1D4ED8]' : 'text-gray-500 hover:text-gray-900'
-              }`}
-            >
-              <User className="w-5 h-5" />
-              <span>Il mio Profilo</span>
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setTab('scuola')}
-            className="flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-semibold text-[#1D4ED8]"
-          >
-            <Building2 className="w-5 h-5" />
-            <span>Area Ateneo</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setTab('profilo')}
+          className={`flex flex-col items-center gap-1 px-6 py-1 rounded-xl text-xs font-semibold transition ${
+            tab === 'profilo'
+              ? 'text-[#1D4ED8]'
+              : 'text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <User className="w-5 h-5" />
+          <span>Il mio Profilo</span>
+        </button>
       </nav>
     </div>
   );
