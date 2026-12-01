@@ -23,8 +23,30 @@ const LOGO_FILES = {
   biancoSenzaSottotitolo: '/logo/Biancosenzasottotitolo.png',
 };
 
-function BrandLogo({ variant, className = '', alt = 'EduSkroll' }) {
+function BrandLogo({
+  variant,
+  soloCappello = false,
+  className = '',
+  alt = 'EduSkroll',
+}) {
   const src = LOGO_FILES[variant] || LOGO_FILES.neroSenzaSottotitolo;
+
+  if (soloCappello) {
+    // Mostra soltanto l'icona del cappello a sinistra dell'immagine originale senza modificare il file
+    return (
+      <div
+        className={`relative overflow-hidden shrink-0 inline-flex items-center ${className}`}
+        title={alt}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className="h-full w-auto max-w-none object-cover object-left"
+        />
+      </div>
+    );
+  }
+
   return <img src={src} alt={alt} className={className} />;
 }
 
@@ -723,6 +745,21 @@ const ATTITUDINI_DISPONIBILI = [
 ];
 
 export default function App() {
+  const [isDarkTheme, setIsDarkTheme] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false
+  );
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e) => setIsDarkTheme(e.matches);
+    setIsDarkTheme(mq.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
   // Accesso
   const [utente, setUtente] = useState(null);
   const [etaConfermata, setEtaConfermata] = useState(false);
@@ -1011,25 +1048,41 @@ export default function App() {
     setTab('feed');
   };
 
-  // 1. AREA DI ACCESSO (Solo etichetta "Email", sfondo luminoso pastello)
+  // 1. AREA DI ACCESSO (Adattiva chiaro/scuro con logo ingrandito)
   if (!utente) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] flex items-center justify-center p-4">
-        <div className="w-full max-w-lg bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div
+        className={`min-h-screen flex items-center justify-center p-4 transition-colors ${
+          isDarkTheme
+            ? 'bg-slate-950 text-slate-100'
+            : 'bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] text-slate-900'
+        }`}
+      >
+        <div
+          className={`w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 border ${
+            isDarkTheme
+              ? 'bg-slate-900 border-slate-800'
+              : 'bg-white border-blue-100'
+          }`}
+        >
           <div className="flex flex-col items-start gap-2">
             <BrandLogo
-              variant="neroConSottotitolo"
+              variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
               alt="EduSkroll — Orientamento universitario"
-              className="h-24 sm:h-28 w-auto max-w-full object-contain"
+              className="h-36 sm:h-44 w-auto max-w-full object-contain"
             />
-            <p className="text-sm text-slate-600">
+            <p className={`text-sm ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
               L&apos;orientamento universitario su misura, un corso alla volta.
             </p>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                className={`block text-xs font-semibold mb-1 ${
+                  isDarkTheme ? 'text-slate-300' : 'text-slate-700'
+                }`}
+              >
                 Email
               </label>
               <input
@@ -1037,11 +1090,21 @@ export default function App() {
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="nome.cognome@gmail.com"
-                className="w-full px-3.5 py-2.5 text-sm border border-blue-100 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-400 rounded-xl"
+                className={`w-full px-3.5 py-2.5 text-sm border focus:outline-none focus:border-blue-400 rounded-xl ${
+                  isDarkTheme
+                    ? 'border-slate-700 bg-slate-800 text-white focus:bg-slate-800'
+                    : 'border-blue-100 bg-slate-50/60 focus:bg-white text-slate-900'
+                }`}
               />
             </div>
 
-            <label className="flex items-start gap-2.5 text-sm text-slate-700 bg-sky-50/70 p-3.5 rounded-xl border border-sky-100">
+            <label
+              className={`flex items-start gap-2.5 text-sm p-3.5 rounded-xl border ${
+                isDarkTheme
+                  ? 'text-slate-200 bg-slate-800/80 border-slate-700'
+                  : 'text-slate-700 bg-sky-50/70 border-sky-100'
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={etaConfermata}
@@ -1077,7 +1140,11 @@ export default function App() {
                   setQuizCompletato(false);
                   setStepQuiz(0);
                 }}
-                className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className={`py-2.5 px-3 rounded-xl text-sm font-semibold border disabled:opacity-40 ${
+                  isDarkTheme
+                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`
               >
                 Accedi con Google
               </button>
@@ -1089,7 +1156,11 @@ export default function App() {
                   setQuizCompletato(false);
                   setStepQuiz(0);
                 }}
-                className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className={`py-2.5 px-3 rounded-xl text-sm font-semibold border disabled:opacity-40 ${
+                  isDarkTheme
+                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`
               >
                 Accedi con Apple
               </button>
@@ -1100,23 +1171,44 @@ export default function App() {
     );
   }
 
-  // 2. QUESTIONARIO DI PROFILAZIONE
+  // 2. QUESTIONARIO DI PROFILAZIONE (Solo cappello ingrandito, senza scritta EduSkroll)
   if (!quizCompletato) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-3">
+      <div
+        className={`min-h-screen flex items-center justify-center p-4 transition-colors ${
+          isDarkTheme
+            ? 'bg-slate-950 text-slate-100'
+            : 'bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] text-slate-900'
+        }`}
+      >
+        <div
+          className={`w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 border ${
+            isDarkTheme
+              ? 'bg-slate-900 border-slate-800'
+              : 'bg-white border-blue-100'
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between border-b pb-4 ${
+              isDarkTheme ? 'border-slate-800' : 'border-slate-100'
+            }`}
+          >
+            <div className="flex items-center gap-3.5">
               <BrandLogo
-                variant="neroSenzaSottotitolo"
+                variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
+                soloCappello={true}
                 alt="EduSkroll"
-                className="h-11 w-auto max-w-[190px] object-contain"
+                className="h-16 w-16 sm:h-20 sm:w-20"
               />
               <div>
-                <h1 className="text-lg font-bold text-slate-900">
+                <h1
+                  className={`text-lg sm:text-xl font-bold ${
+                    isDarkTheme ? 'text-white' : 'text-slate-900'
+                  }`}
+                >
                   Questionario di Orientamento
                 </h1>
-                <p className="text-xs text-slate-500">
+                <p className={`text-xs ${isDarkTheme ? 'text-slate-400' : 'text-slate-500'}`}>
                   Step {stepQuiz + 1} di 3
                 </p>
               </div>
@@ -1313,16 +1405,26 @@ export default function App() {
     );
   }
 
-  // 3. APPLICAZIONE PRINCIPALE (Palette più chiara e luminosa)
+  // 3. APPLICAZIONE PRINCIPALE (Adattiva chiaro/scuro con logo ingrandito)
   return (
-    <div className="h-screen flex flex-col bg-[#F4F7FB] text-slate-900 overflow-hidden">
-      {/* HEADER (Senza contatore corsi) */}
-      <header className="shrink-0 bg-white/95 backdrop-blur border-b border-blue-100 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
+    <div
+      className={`h-screen flex flex-col overflow-hidden transition-colors ${
+        isDarkTheme ? 'bg-slate-950 text-slate-100' : 'bg-[#F4F7FB] text-slate-900'
+      }`}
+    >
+      {/* HEADER (Logo ingrandito e bianco su dark mode) */}
+      <header
+        className={`shrink-0 backdrop-blur border-b px-4 py-2 flex items-center justify-between gap-2 z-20 ${
+          isDarkTheme
+            ? 'bg-slate-900/95 border-slate-800'
+            : 'bg-white/95 border-blue-100'
+        }`}
+      >
         <div className="flex items-center">
           <BrandLogo
-            variant="neroSenzaSottotitolo"
+            variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
             alt="EduSkroll"
-            className="h-10 sm:h-11 w-auto max-w-[210px] object-contain"
+            className="h-16 sm:h-20 w-auto max-w-[300px] object-contain"
           />
         </div>
 
@@ -2110,7 +2212,9 @@ export default function App() {
       {/* BARRA DI NAVIGAZIONE IN BASSO */}
       <nav
         aria-label="Navigazione inferiore"
-        className="shrink-0 bg-white border-t border-blue-100 px-2 py-2 flex items-center justify-around z-30"
+        className={`shrink-0 border-t px-2 py-2 flex items-center justify-around z-30 ${
+          isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'
+        }`}
       >
         <button
           type="button"
