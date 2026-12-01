@@ -1192,7 +1192,7 @@ export default function App() {
                   isDarkTheme
                     ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`
+                }`}
               >
                 Accedi con Google
               </button>
@@ -1208,7 +1208,7 @@ export default function App() {
                   isDarkTheme
                     ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`
+                }`}
               >
                 Accedi con Apple
               </button>
