@@ -251,7 +251,7 @@ function creaCorso(id, ateneo, categoria, titolo, extra = {}) {
     lingua: profilo.lingua,
     media: profilo.media,
     videoUrl: profilo.videoUrl,
-    usaVideo: Boolean(extra.usaVideo),
+    usaVideo: false,
     sponsorizzato: Boolean(extra.sponsorizzato),
     openDay: Boolean(extra.openDay),
     mapsUrl:
@@ -297,7 +297,7 @@ const CATALOGO_CORSI = [
     creaCorso(`polimi-t-${idx + 1}`, 'Politecnico di Milano (PoliMi)', 'Triennale', titolo, {
       sponsorizzato: idx === 19 || idx === 0,
       openDay: idx % 3 === 0,
-      usaVideo: idx % 4 === 0,
+      usaVideo: false,
       mapsUrl: 'https://maps.google.com/?q=Politecnico+di+Milano+Piazza+Leonardo+da+Vinci',
     })
   ),
@@ -417,7 +417,7 @@ const CATALOGO_CORSI = [
       {
         sponsorizzato: idx === 2 || idx === 11,
         openDay: idx % 3 === 1,
-        usaVideo: idx % 5 === 1,
+        usaVideo: false,
         mapsUrl: 'https://maps.google.com/?q=Universita+degli+Studi+di+Milano+Bicocca',
       }
     )
@@ -559,7 +559,7 @@ const CATALOGO_CORSI = [
       {
         sponsorizzato: idx === 1 || idx === 29,
         openDay: idx % 3 === 2,
-        usaVideo: idx % 6 === 2,
+        usaVideo: false,
         mapsUrl: 'https://maps.google.com/?q=Universita+degli+Studi+di+Milano+Via+Festa+del+Perdono',
       }
     )
