@@ -29,7 +29,11 @@ function inferisciProfiloCorso(titolo, ateneo, categoria) {
   let area = 'Scienze & Tecnologia';
   let attitudine = 'Analisi & Problem Solving';
   let media =
-    'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80';
+    ateneo.includes('PoliMi')
+      ? 'https://i.ibb.co/rf5sPnZ5/Facciata-del-Politecnico-di-Milano.png'
+      : ateneo.includes('Bicocca')
+      ? 'https://i.ibb.co/Y7wBztRY/Plaza-urbana-con-architettura-rossa-geometrica.png'
+      : 'https://i.ibb.co/Fv5VHYj/Chiostro-rinascimentale-sotto-il-cielo-blu.png';
   let videoUrl =
     'https://assets.mixkit.co/videos/preview/mixkit-students-walking-in-a-university-campus-4519-large.mp4';
 
@@ -205,6 +209,8 @@ function inferisciProfiloCorso(titolo, ateneo, categoria) {
     media =
       'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80';
   }
+
+  media = ateneo.includes('PoliMi') ? 'https://i.ibb.co/rf5sPnZ5/Facciata-del-Politecnico-di-Milano.png' : ateneo.includes('Bicocca') ? 'https://i.ibb.co/Y7wBztRY/Plaza-urbana-con-architettura-rossa-geometrica.png' : 'https://i.ibb.co/Fv5VHYj/Chiostro-rinascimentale-sotto-il-cielo-blu.png';
 
   return {
     area,
