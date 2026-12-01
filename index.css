@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.snap-feed {
+  scroll-snap-type: y mandatory;
+}
+
+.snap-card {
+  scroll-snap-align: start;
+}
