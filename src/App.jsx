@@ -30,10 +30,10 @@ function inferisciProfiloCorso(titolo, ateneo, categoria) {
   let attitudine = 'Analisi & Problem Solving';
   let media =
     ateneo.includes('PoliMi')
-      ? 'https://i.ibb.co/rf5sPnZ5/Facciata-del-Politecnico-di-Milano.png'
+      ? '/images/polimi.png'
       : ateneo.includes('Bicocca')
-      ? 'https://i.ibb.co/Y7wBztRY/Plaza-urbana-con-architettura-rossa-geometrica.png'
-      : 'https://i.ibb.co/Fv5VHYj/Chiostro-rinascimentale-sotto-il-cielo-blu.png';
+      ? '/images/bicocca.png'
+      : '/images/unimi.png';
   let videoUrl =
     'https://assets.mixkit.co/videos/preview/mixkit-students-walking-in-a-university-campus-4519-large.mp4';
 
@@ -210,7 +210,7 @@ function inferisciProfiloCorso(titolo, ateneo, categoria) {
       'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80';
   }
 
-  media = ateneo.includes('PoliMi') ? 'https://i.ibb.co/rf5sPnZ5/Facciata-del-Politecnico-di-Milano.png' : ateneo.includes('Bicocca') ? 'https://i.ibb.co/Y7wBztRY/Plaza-urbana-con-architettura-rossa-geometrica.png' : 'https://i.ibb.co/Fv5VHYj/Chiostro-rinascimentale-sotto-il-cielo-blu.png';
+  media = ateneo.includes('PoliMi') ? '/images/polimi.png' : ateneo.includes('Bicocca') ? '/images/bicocca.png' : '/images/unimi.png';
 
   return {
     area,
