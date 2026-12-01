@@ -19,30 +19,35 @@ import {
 const LOGO_FILES = {
   neroConSottotitolo: [
     '/logo/Neroconsottotitolo.png',
+    './logo/Neroconsottotitolo.png',
     '/logo/Neroconsottotitolo.PNG',
     '/logo/Neroconsottotitolo.jpg',
     '/logo/Neroconsottotitolo.webp',
   ],
   neroSenzaSottotitolo: [
     '/logo/Nerosenzasottotitolo.png',
+    './logo/Nerosenzasottotitolo.png',
     '/logo/Nerosenzasottotitolo.PNG',
     '/logo/Nerosenzasottotitolo.jpg',
     '/logo/Nerosenzasottotitolo.webp',
   ],
   biancoConSottotitolo: [
     '/logo/Biancoconsottotitolo.png',
+    './logo/Biancoconsottotitolo.png',
     '/logo/Biancoconsottotitolo.PNG',
     '/logo/Biancoconsottotitolo.jpg',
     '/logo/Biancoconsottotitolo.webp',
   ],
   biancoSenzaSottotitolo: [
     '/logo/Biancosenzasottotitolo.png',
+    './logo/Biancosenzasottotitolo.png',
     '/logo/Biancosenzasottotitolo.PNG',
     '/logo/Biancosenzasottotitolo.jpg',
     '/logo/Biancosenzasottotitolo.webp',
   ],
   soloCappello: [
     '/logo/Solocappello.png',
+    './logo/Solocappello.png',
     '/logo/Solocappello.PNG',
     '/logo/Solocappello.jpg',
     '/logo/Solocappello.webp',
@@ -1099,7 +1104,7 @@ export default function App() {
               <BrandLogo
                 variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
                 alt="EduSkroll — Orientamento universitario"
-                style={{ height: '140px', width: 'auto' }}
+                style={{ height: '180px', width: 'auto', maxWidth: '100%' }}
                 className="object-contain"
               />
               <p className={`text-sm ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -1240,7 +1245,7 @@ export default function App() {
               <BrandLogo
                 variant="soloCappello"
                 alt="EduSkroll"
-                style={{ height: '88px', width: 'auto' }}
+                style={{ height: '100px', width: 'auto' }}
                 className="object-contain shrink-0"
               />
               <div>
@@ -1467,7 +1472,7 @@ export default function App() {
           <BrandLogo
             variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
             alt="EduSkroll"
-            style={{ height: '76px', width: 'auto' }}
+            style={{ height: '88px', width: 'auto' }}
             className="object-contain"
           />
         </div>
@@ -1702,7 +1707,7 @@ export default function App() {
       {tab === 'feed' && !corsoDettaglio && ateneoSelezionato && (
         <main className="flex-1 overflow-y-auto px-3 sm:px-4 py-3">
           <div className="max-w-2xl mx-auto space-y-4 pb-6">
-            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-4 shadow-sm">
+            <div className={`border rounded-3xl p-5 space-y-4 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -2047,7 +2052,7 @@ export default function App() {
       {tab === 'profilo' && (
         <main className="flex-1 overflow-y-auto p-4">
           <div className="max-w-2xl mx-auto space-y-5 pb-8">
-            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-4 shadow-sm">
+            <div className={`border rounded-3xl p-5 space-y-4 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold flex items-center gap-2 text-slate-900">
@@ -2099,7 +2104,7 @@ export default function App() {
             </div>
 
             {/* Card visuali corsi nei Like */}
-            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-3.5 shadow-sm">
+            <div className={`border rounded-3xl p-5 space-y-3.5 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-rose-500" /> Corsi nei Like
@@ -2156,7 +2161,7 @@ export default function App() {
             </div>
 
             {/* Card visuali corsi nei Preferiti */}
-            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-3.5 shadow-sm">
+            <div className={`border rounded-3xl p-5 space-y-3.5 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Bookmark className="w-4 h-4 text-[#2563EB]" /> Corsi nei Preferiti
@@ -2222,7 +2227,7 @@ export default function App() {
             </div>
 
             {/* Ultime 3 attività + Vedi attività completa */}
-            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-3 shadow-sm">
+            <div className={`border rounded-3xl p-5 space-y-3 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900">
                   Le mie attività
