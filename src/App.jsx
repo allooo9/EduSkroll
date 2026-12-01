@@ -252,7 +252,7 @@ function creaCorso(id, ateneo, categoria, titolo, extra = {}) {
     media: profilo.media,
     videoUrl: profilo.videoUrl,
     usaVideo: false,
-    sponsorizzato: Boolean(extra.sponsorizzato),
+    sponsorizzato: false,
     openDay: Boolean(extra.openDay),
     mapsUrl:
       extra.mapsUrl ||
@@ -295,7 +295,7 @@ const CATALOGO_CORSI = [
     'Urbanistica: Città Ambiente Paesaggio',
   ].map((titolo, idx) =>
     creaCorso(`polimi-t-${idx + 1}`, 'Politecnico di Milano (PoliMi)', 'Triennale', titolo, {
-      sponsorizzato: idx === 19 || idx === 0,
+      sponsorizzato: false,
       openDay: idx % 3 === 0,
       usaVideo: false,
       mapsUrl: 'https://maps.google.com/?q=Politecnico+di+Milano+Piazza+Leonardo+da+Vinci',
@@ -415,7 +415,7 @@ const CATALOGO_CORSI = [
       'Triennale',
       titolo,
       {
-        sponsorizzato: idx === 2 || idx === 11,
+        sponsorizzato: false,
         openDay: idx % 3 === 1,
         usaVideo: false,
         mapsUrl: 'https://maps.google.com/?q=Universita+degli+Studi+di+Milano+Bicocca',
@@ -557,7 +557,7 @@ const CATALOGO_CORSI = [
       'Triennale',
       titolo,
       {
-        sponsorizzato: idx === 1 || idx === 29,
+        sponsorizzato: false,
         openDay: idx % 3 === 2,
         usaVideo: false,
         mapsUrl: 'https://maps.google.com/?q=Universita+degli+Studi+di+Milano+Via+Festa+del+Perdono',
@@ -804,10 +804,41 @@ export default function App() {
       return Math.max(12, Math.min(99, score));
     };
 
-    return CATALOGO_CORSI.map((corso) => ({
+    const ordinatiBase = CATALOGO_CORSI.map((corso) => ({
       ...corso,
       compatibilita: calcolaScore(corso),
+      sponsorizzato: false,
     })).sort((a, b) => b.compatibilita - a.compatibilita);
+
+    // Seleziona massimo 2 corsi non già altissimamente compatibili (es. fascia media ~55%-82%, vicino al 75%)
+    const candidatiSponsor = ordinatiBase.filter(
+      (c) => c.compatibilita >= 55 && c.compatibilita <= 82
+    );
+    const poolSponsor =
+      candidatiSponsor.length > 0
+        ? candidatiSponsor
+        : ordinatiBase.filter((c) => c.compatibilita < 85);
+
+    const promossi = [];
+    const usatiAtenei = new Set();
+
+    // Primo sponsorizzato: il più vicino al 75% di compatibilità
+    const ordinatiPerTarget75 = [...poolSponsor].sort(
+      (a, b) => Math.abs(a.compatibilita - 75) - Math.abs(b.compatibilita - 75)
+    );
+
+    for (const c of ordinatiPerTarget75) {
+      if (promossi.length >= 2) break;
+      if (!usatiAtenei.has(c.ateneo) || ordinatiPerTarget75.length < 2) {
+        promossi.push({ ...c, sponsorizzato: true });
+        usatiAtenei.add(c.ateneo);
+      }
+    }
+
+    const idsPromossi = new Set(promossi.map((c) => c.id));
+    const rimanenti = ordinatiBase.filter((c) => !idsPromossi.has(c.id));
+
+    return [...promossi, ...rimanenti];
   }, [risposteQuiz, bonusProgressivo, likeIds]);
 
   const corsiFeedFiltrati = useMemo(() => {
