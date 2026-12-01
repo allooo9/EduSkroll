@@ -17,20 +17,66 @@ import {
 
 
 const LOGO_FILES = {
-  neroConSottotitolo: '/logo/Neroconsottotitolo.png',
-  neroSenzaSottotitolo: '/logo/Nerosenzasottotitolo.png',
-  biancoConSottotitolo: '/logo/Biancoconsottotitolo.png',
-  biancoSenzaSottotitolo: '/logo/Biancosenzasottotitolo.png',
-  soloCappello: '/logo/Solocappello.png',
+  neroConSottotitolo: [
+    '/logo/Neroconsottotitolo.png',
+    '/logo/Neroconsottotitolo.PNG',
+    '/logo/Neroconsottotitolo.jpg',
+    '/logo/Neroconsottotitolo.webp',
+  ],
+  neroSenzaSottotitolo: [
+    '/logo/Nerosenzasottotitolo.png',
+    '/logo/Nerosenzasottotitolo.PNG',
+    '/logo/Nerosenzasottotitolo.jpg',
+    '/logo/Nerosenzasottotitolo.webp',
+  ],
+  biancoConSottotitolo: [
+    '/logo/Biancoconsottotitolo.png',
+    '/logo/Biancoconsottotitolo.PNG',
+    '/logo/Biancoconsottotitolo.jpg',
+    '/logo/Biancoconsottotitolo.webp',
+  ],
+  biancoSenzaSottotitolo: [
+    '/logo/Biancosenzasottotitolo.png',
+    '/logo/Biancosenzasottotitolo.PNG',
+    '/logo/Biancosenzasottotitolo.jpg',
+    '/logo/Biancosenzasottotitolo.webp',
+  ],
+  soloCappello: [
+    '/logo/Solocappello.png',
+    '/logo/Solocappello.PNG',
+    '/logo/Solocappello.jpg',
+    '/logo/Solocappello.webp',
+  ],
 };
 
 function BrandLogo({
   variant,
   className = '',
+  style = {},
   alt = 'EduSkroll',
 }) {
-  const src = LOGO_FILES[variant] || LOGO_FILES.neroSenzaSottotitolo;
-  return <img src={src} alt={alt} className={className} />;
+  const candidates = LOGO_FILES[variant] || LOGO_FILES.neroSenzaSottotitolo;
+  const [idx, setIdx] = useState(0);
+
+  React.useEffect(() => {
+    setIdx(0);
+  }, [variant]);
+
+  const src = candidates[Math.min(idx, candidates.length - 1)];
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      style={style}
+      onError={() => {
+        if (idx < candidates.length - 1) {
+          setIdx((i) => i + 1);
+        }
+      }}
+      className={className}
+    />
+  );
 }
 
 const ATENEO_SITI = {
@@ -1048,15 +1094,29 @@ export default function App() {
               : 'bg-white border-blue-100'
           }`}
         >
-          <div className="flex flex-col items-start gap-2">
-            <BrandLogo
-              variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
-              alt="EduSkroll — Orientamento universitario"
-              className="h-44 sm:h-52 w-auto max-w-full object-contain"
-            />
-            <p className={`text-sm ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
-              L&apos;orientamento universitario su misura, un corso alla volta.
-            </p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-col items-start gap-2">
+              <BrandLogo
+                variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
+                alt="EduSkroll — Orientamento universitario"
+                style={{ height: '140px', width: 'auto' }}
+                className="object-contain"
+              />
+              <p className={`text-sm ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
+                L&apos;orientamento universitario su misura, un corso alla volta.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsDarkTheme((d) => !d)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0 transition ${
+                isDarkTheme
+                  ? 'bg-slate-800 border-slate-700 text-amber-300 hover:bg-slate-700'
+                  : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {isDarkTheme ? 'Chiaro' : 'Scuro'}
+            </button>
           </div>
 
           <div className="space-y-4">
@@ -1180,7 +1240,8 @@ export default function App() {
               <BrandLogo
                 variant="soloCappello"
                 alt="EduSkroll"
-                className="h-20 sm:h-24 w-auto max-w-[140px] object-contain shrink-0"
+                style={{ height: '88px', width: 'auto' }}
+                className="object-contain shrink-0"
               />
               <div>
                 <h1
@@ -1203,7 +1264,7 @@ export default function App() {
           {stepQuiz === 0 && (
             <div className="space-y-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className={`text-base font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
                   Quali aree di interesse e passioni ti attirano di più?
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1235,7 +1296,7 @@ export default function App() {
           {stepQuiz === 1 && (
             <div className="space-y-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className={`text-base font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
                   Quali sono le tue attitudini e competenze principali?
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1271,7 +1332,7 @@ export default function App() {
 
           {stepQuiz === 2 && (
             <div className="space-y-4">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className={`text-base font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
                 Che livello di percorso e ateneo stai cercando?
               </h2>
 
@@ -1406,7 +1467,8 @@ export default function App() {
           <BrandLogo
             variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
             alt="EduSkroll"
-            className="h-20 sm:h-24 w-auto max-w-[360px] object-contain"
+            style={{ height: '76px', width: 'auto' }}
+            className="object-contain"
           />
         </div>
 
@@ -1816,7 +1878,11 @@ export default function App() {
                 >
                   <article
                     onClick={() => setCorsoSelezionatoId(corso.id)}
-                    className="w-full bg-white border border-blue-100/80 rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer hover:border-blue-300 transition"
+                    className={`w-full border rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer transition ${
+                      isDarkTheme
+                        ? 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                        : 'bg-white border-blue-100/80 hover:border-blue-300'
+                    }`
                   >
                   <div className="relative h-64 sm:h-72 bg-sky-100">
                     {corso.usaVideo ? (
@@ -1869,7 +1935,7 @@ export default function App() {
                         <GraduationCap className="w-4 h-4 shrink-0" />
                         {corso.ateneo}
                       </button>
-                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                      <h2 className={`text-lg sm:text-xl font-bold mt-1 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
                         {corso.titolo}
                       </h2>
                       <p className="text-xs text-slate-500 mt-1">
@@ -1877,7 +1943,7 @@ export default function App() {
                         {corso.lingua}
                         {corso.openDay ? ' • Open Day aperto' : ''}
                       </p>
-                      <p className="text-sm text-slate-600 mt-2">
+                      <p className={`text-sm mt-2 ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
                         {corso.descrizione}
                       </p>
                     </div>
