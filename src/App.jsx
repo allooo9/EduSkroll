@@ -1887,7 +1887,7 @@ export default function App() {
                       isDarkTheme
                         ? 'bg-slate-900 border-slate-800 hover:border-slate-700'
                         : 'bg-white border-blue-100/80 hover:border-blue-300'
-                    }`
+                    }`}
                   >
                   <div className="relative h-64 sm:h-72 bg-sky-100">
                     {corso.usaVideo ? (
