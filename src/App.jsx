@@ -15,74 +15,7 @@ import {
   User,
 } from 'lucide-react';
 
-
-const LOGO_FILES = {
-  neroConSottotitolo: [
-    '/logo/Neroconsottotitolo.png',
-    './logo/Neroconsottotitolo.png',
-    '/logo/Neroconsottotitolo.PNG',
-    '/logo/Neroconsottotitolo.jpg',
-    '/logo/Neroconsottotitolo.webp',
-  ],
-  neroSenzaSottotitolo: [
-    '/logo/Nerosenzasottotitolo.png',
-    './logo/Nerosenzasottotitolo.png',
-    '/logo/Nerosenzasottotitolo.PNG',
-    '/logo/Nerosenzasottotitolo.jpg',
-    '/logo/Nerosenzasottotitolo.webp',
-  ],
-  biancoConSottotitolo: [
-    '/logo/Biancoconsottotitolo.png',
-    './logo/Biancoconsottotitolo.png',
-    '/logo/Biancoconsottotitolo.PNG',
-    '/logo/Biancoconsottotitolo.jpg',
-    '/logo/Biancoconsottotitolo.webp',
-  ],
-  biancoSenzaSottotitolo: [
-    '/logo/Biancosenzasottotitolo.png',
-    './logo/Biancosenzasottotitolo.png',
-    '/logo/Biancosenzasottotitolo.PNG',
-    '/logo/Biancosenzasottotitolo.jpg',
-    '/logo/Biancosenzasottotitolo.webp',
-  ],
-  soloCappello: [
-    '/logo/Solocappello.png',
-    './logo/Solocappello.png',
-    '/logo/Solocappello.PNG',
-    '/logo/Solocappello.jpg',
-    '/logo/Solocappello.webp',
-  ],
-};
-
-function BrandLogo({
-  variant,
-  className = '',
-  style = {},
-  alt = 'EduSkroll',
-}) {
-  const candidates = LOGO_FILES[variant] || LOGO_FILES.neroSenzaSottotitolo;
-  const [idx, setIdx] = useState(0);
-
-  React.useEffect(() => {
-    setIdx(0);
-  }, [variant]);
-
-  const src = candidates[Math.min(idx, candidates.length - 1)];
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      style={style}
-      onError={() => {
-        if (idx < candidates.length - 1) {
-          setIdx((i) => i + 1);
-        }
-      }}
-      className={className}
-    />
-  );
-}
+const LOGO_URL = 'https://i.ibb.co/hFkj232F/eduskroll-icona.png';
 
 const ATENEO_SITI = {
   'Politecnico di Milano (PoliMi)': 'https://www.polimi.it',
@@ -779,21 +712,6 @@ const ATTITUDINI_DISPONIBILI = [
 ];
 
 export default function App() {
-  const [isDarkTheme, setIsDarkTheme] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-      : false
-  );
-
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e) => setIsDarkTheme(e.matches);
-    setIsDarkTheme(mq.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
   // Accesso
   const [utente, setUtente] = useState(null);
   const [etaConfermata, setEtaConfermata] = useState(false);
@@ -1082,55 +1000,28 @@ export default function App() {
     setTab('feed');
   };
 
-  // 1. AREA DI ACCESSO (Adattiva chiaro/scuro con logo ingrandito)
+  // 1. AREA DI ACCESSO (Solo etichetta "Email", sfondo luminoso pastello)
   if (!utente) {
     return (
-      <div
-        className={`min-h-screen flex items-center justify-center p-4 transition-colors ${
-          isDarkTheme
-            ? 'bg-slate-950 text-slate-100'
-            : 'bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] text-slate-900'
-        }`}
-      >
-        <div
-          className={`w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 border ${
-            isDarkTheme
-              ? 'bg-slate-900 border-slate-800'
-              : 'bg-white border-blue-100'
-          }`}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex flex-col items-start gap-2">
-              <BrandLogo
-                variant={isDarkTheme ? 'biancoConSottotitolo' : 'neroConSottotitolo'}
-                alt="EduSkroll — Orientamento universitario"
-                style={{ height: '180px', width: 'auto', maxWidth: '100%' }}
-                className="object-contain"
-              />
-              <p className={`text-sm ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
+      <div className="min-h-screen bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] flex items-center justify-center p-4">
+        <div className="w-full max-w-lg bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex items-center gap-3.5">
+            <img
+              src={LOGO_URL}
+              alt="Logo EduSkroll"
+              className="w-14 h-14 rounded-2xl object-cover border border-blue-100"
+            />
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">EduSkroll</h1>
+              <p className="text-sm text-slate-600">
                 L&apos;orientamento universitario su misura, un corso alla volta.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsDarkTheme((d) => !d)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0 transition ${
-                isDarkTheme
-                  ? 'bg-slate-800 border-slate-700 text-amber-300 hover:bg-slate-700'
-                  : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {isDarkTheme ? 'Chiaro' : 'Scuro'}
-            </button>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label
-                className={`block text-xs font-semibold mb-1 ${
-                  isDarkTheme ? 'text-slate-300' : 'text-slate-700'
-                }`}
-              >
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Email
               </label>
               <input
@@ -1138,21 +1029,11 @@ export default function App() {
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="nome.cognome@gmail.com"
-                className={`w-full px-3.5 py-2.5 text-sm border focus:outline-none focus:border-blue-400 rounded-xl ${
-                  isDarkTheme
-                    ? 'border-slate-700 bg-slate-800 text-white focus:bg-slate-800'
-                    : 'border-blue-100 bg-slate-50/60 focus:bg-white text-slate-900'
-                }`}
+                className="w-full px-3.5 py-2.5 text-sm border border-blue-100 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-blue-400 rounded-xl"
               />
             </div>
 
-            <label
-              className={`flex items-start gap-2.5 text-sm p-3.5 rounded-xl border ${
-                isDarkTheme
-                  ? 'text-slate-200 bg-slate-800/80 border-slate-700'
-                  : 'text-slate-700 bg-sky-50/70 border-sky-100'
-              }`}
-            >
+            <label className="flex items-start gap-2.5 text-sm text-slate-700 bg-sky-50/70 p-3.5 rounded-xl border border-sky-100">
               <input
                 type="checkbox"
                 checked={etaConfermata}
@@ -1188,11 +1069,7 @@ export default function App() {
                   setQuizCompletato(false);
                   setStepQuiz(0);
                 }}
-                className={`py-2.5 px-3 rounded-xl text-sm font-semibold border disabled:opacity-40 ${
-                  isDarkTheme
-                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
+                className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 Accedi con Google
               </button>
@@ -1204,11 +1081,7 @@ export default function App() {
                   setQuizCompletato(false);
                   setStepQuiz(0);
                 }}
-                className={`py-2.5 px-3 rounded-xl text-sm font-semibold border disabled:opacity-40 ${
-                  isDarkTheme
-                    ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
+                className="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 Accedi con Apple
               </button>
@@ -1219,44 +1092,23 @@ export default function App() {
     );
   }
 
-  // 2. QUESTIONARIO DI PROFILAZIONE (Solo cappello ingrandito, senza scritta EduSkroll)
+  // 2. QUESTIONARIO DI PROFILAZIONE
   if (!quizCompletato) {
     return (
-      <div
-        className={`min-h-screen flex items-center justify-center p-4 transition-colors ${
-          isDarkTheme
-            ? 'bg-slate-950 text-slate-100'
-            : 'bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] text-slate-900'
-        }`}
-      >
-        <div
-          className={`w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 border ${
-            isDarkTheme
-              ? 'bg-slate-900 border-slate-800'
-              : 'bg-white border-blue-100'
-          }`}
-        >
-          <div
-            className={`flex items-center justify-between border-b pb-4 ${
-              isDarkTheme ? 'border-slate-800' : 'border-slate-100'
-            }`}
-          >
-            <div className="flex items-center gap-3.5">
-              <BrandLogo
-                variant="soloCappello"
+      <div className="min-h-screen bg-gradient-to-br from-[#F4F8FF] via-[#F9FBFF] to-[#EEF4FF] flex items-center justify-center p-4">
+        <div className="w-full max-w-2xl bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={LOGO_URL}
                 alt="EduSkroll"
-                style={{ height: '100px', width: 'auto' }}
-                className="object-contain shrink-0"
+                className="w-10 h-10 rounded-xl object-cover"
               />
               <div>
-                <h1
-                  className={`text-lg sm:text-xl font-bold ${
-                    isDarkTheme ? 'text-white' : 'text-slate-900'
-                  }`}
-                >
+                <h1 className="text-lg font-bold text-slate-900">
                   Questionario di Orientamento
                 </h1>
-                <p className={`text-xs ${isDarkTheme ? 'text-slate-400' : 'text-slate-500'}`}>
+                <p className="text-xs text-slate-500">
                   Step {stepQuiz + 1} di 3
                 </p>
               </div>
@@ -1269,7 +1121,7 @@ export default function App() {
           {stepQuiz === 0 && (
             <div className="space-y-4">
               <div>
-                <h2 className={`text-base font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+                <h2 className="text-base font-bold text-slate-900">
                   Quali aree di interesse e passioni ti attirano di più?
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1301,7 +1153,7 @@ export default function App() {
           {stepQuiz === 1 && (
             <div className="space-y-4">
               <div>
-                <h2 className={`text-base font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+                <h2 className="text-base font-bold text-slate-900">
                   Quali sono le tue attitudini e competenze principali?
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1337,7 +1189,7 @@ export default function App() {
 
           {stepQuiz === 2 && (
             <div className="space-y-4">
-              <h2 className={`text-base font-bold ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+              <h2 className="text-base font-bold text-slate-900">
                 Che livello di percorso e ateneo stai cercando?
               </h2>
 
@@ -1453,43 +1305,22 @@ export default function App() {
     );
   }
 
-  // 3. APPLICAZIONE PRINCIPALE (Adattiva chiaro/scuro con logo ingrandito)
+  // 3. APPLICAZIONE PRINCIPALE (Palette più chiara e luminosa)
   return (
-    <div
-      className={`h-screen flex flex-col overflow-hidden transition-colors ${
-        isDarkTheme ? 'bg-slate-950 text-slate-100' : 'bg-[#F4F7FB] text-slate-900'
-      }`}
-    >
-      {/* HEADER (Logo ingrandito e bianco su dark mode) */}
-      <header
-        className={`shrink-0 backdrop-blur border-b px-4 py-2 flex items-center justify-between gap-2 z-20 ${
-          isDarkTheme
-            ? 'bg-slate-900/95 border-slate-800'
-            : 'bg-white/95 border-blue-100'
-        }`}
-      >
-        <div className="flex items-center">
-          <BrandLogo
-            variant={isDarkTheme ? 'biancoSenzaSottotitolo' : 'neroSenzaSottotitolo'}
+    <div className="h-screen flex flex-col bg-[#F4F7FB] text-slate-900 overflow-hidden">
+      {/* HEADER (Senza contatore corsi) */}
+      <header className="shrink-0 bg-white/95 backdrop-blur border-b border-blue-100 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
+        <div className="flex items-center gap-2.5">
+          <img
+            src={LOGO_URL}
             alt="EduSkroll"
-            style={{ height: '88px', width: 'auto' }}
-            className="object-contain"
+            className="w-8 h-8 rounded-lg object-cover"
           />
+          <span className="font-bold text-lg text-slate-900">EduSkroll</span>
         </div>
 
         {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsDarkTheme((d) => !d)}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                isDarkTheme
-                  ? 'bg-slate-800 border-slate-700 text-amber-300 hover:bg-slate-700'
-                  : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {isDarkTheme ? 'Chiaro' : 'Scuro'}
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -1707,7 +1538,7 @@ export default function App() {
       {tab === 'feed' && !corsoDettaglio && ateneoSelezionato && (
         <main className="flex-1 overflow-y-auto px-3 sm:px-4 py-3">
           <div className="max-w-2xl mx-auto space-y-4 pb-6">
-            <div className={`border rounded-3xl p-5 space-y-4 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
+            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -1883,11 +1714,7 @@ export default function App() {
                 >
                   <article
                     onClick={() => setCorsoSelezionatoId(corso.id)}
-                    className={`w-full border rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer transition ${
-                      isDarkTheme
-                        ? 'bg-slate-900 border-slate-800 hover:border-slate-700'
-                        : 'bg-white border-blue-100/80 hover:border-blue-300'
-                    }`}
+                    className="w-full bg-white border border-blue-100/80 rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer hover:border-blue-300 transition"
                   >
                   <div className="relative h-64 sm:h-72 bg-sky-100">
                     {corso.usaVideo ? (
@@ -1940,7 +1767,7 @@ export default function App() {
                         <GraduationCap className="w-4 h-4 shrink-0" />
                         {corso.ateneo}
                       </button>
-                      <h2 className={`text-lg sm:text-xl font-bold mt-1 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
                         {corso.titolo}
                       </h2>
                       <p className="text-xs text-slate-500 mt-1">
@@ -1948,7 +1775,7 @@ export default function App() {
                         {corso.lingua}
                         {corso.openDay ? ' • Open Day aperto' : ''}
                       </p>
-                      <p className={`text-sm mt-2 ${isDarkTheme ? 'text-slate-300' : 'text-slate-600'}`}>
+                      <p className="text-sm text-slate-600 mt-2">
                         {corso.descrizione}
                       </p>
                     </div>
@@ -2052,7 +1879,7 @@ export default function App() {
       {tab === 'profilo' && (
         <main className="flex-1 overflow-y-auto p-4">
           <div className="max-w-2xl mx-auto space-y-5 pb-8">
-            <div className={`border rounded-3xl p-5 space-y-4 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
+            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold flex items-center gap-2 text-slate-900">
@@ -2104,7 +1931,7 @@ export default function App() {
             </div>
 
             {/* Card visuali corsi nei Like */}
-            <div className={`border rounded-3xl p-5 space-y-3.5 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
+            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-3.5 shadow-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Heart className="w-4 h-4 text-rose-500" /> Corsi nei Like
@@ -2161,7 +1988,7 @@ export default function App() {
             </div>
 
             {/* Card visuali corsi nei Preferiti */}
-            <div className={`border rounded-3xl p-5 space-y-3.5 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
+            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-3.5 shadow-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Bookmark className="w-4 h-4 text-[#2563EB]" /> Corsi nei Preferiti
@@ -2227,7 +2054,7 @@ export default function App() {
             </div>
 
             {/* Ultime 3 attività + Vedi attività completa */}
-            <div className={`border rounded-3xl p-5 space-y-3 shadow-sm ${isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'}`}>
+            <div className="bg-white border border-blue-100 rounded-3xl p-5 space-y-3 shadow-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900">
                   Le mie attività
@@ -2276,9 +2103,7 @@ export default function App() {
       {/* BARRA DI NAVIGAZIONE IN BASSO */}
       <nav
         aria-label="Navigazione inferiore"
-        className={`shrink-0 border-t px-2 py-2 flex items-center justify-around z-30 ${
-          isDarkTheme ? 'bg-slate-900 border-slate-800' : 'bg-white border-blue-100'
-        }`}
+        className="shrink-0 bg-white border-t border-blue-100 px-2 py-2 flex items-center justify-around z-30"
       >
         <button
           type="button"
