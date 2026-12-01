@@ -1310,13 +1310,12 @@ export default function App() {
     <div className="h-screen flex flex-col bg-[#F4F7FB] text-slate-900 overflow-hidden">
       {/* HEADER (Senza contatore corsi) */}
       <header className="shrink-0 bg-white/95 backdrop-blur border-b border-blue-100 px-4 py-2.5 flex items-center justify-between gap-2 z-20">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center">
           <img
             src={LOGO_URL}
             alt="EduSkroll"
-            className="w-8 h-8 rounded-lg object-cover"
+            className="h-9 w-auto max-w-[180px] object-contain"
           />
-          <span className="font-bold text-lg text-slate-900">EduSkroll</span>
         </div>
 
         {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
@@ -1700,19 +1699,22 @@ export default function App() {
 
       {/* FEED PRINCIPALE SCORREVOLE */}
       {tab === 'feed' && !corsoDettaglio && !ateneoSelezionato && (
-        <main className="flex-1 overflow-y-auto snap-feed px-3 sm:px-4 py-6">
-          <div className="max-w-xl mx-auto space-y-8 py-2">
+        <main className="flex-1 overflow-y-auto snap-feed px-3 sm:px-4">
+          <div className="max-w-xl mx-auto">
             {corsiVisibili.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-600">
+              <div className="my-6 bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-600">
                 Nessun corso trovato con questi filtri.
               </div>
             ) : (
               corsiVisibili.map((corso, idx) => (
-                <article
+                <div
                   key={corso.id}
-                  onClick={() => setCorsoSelezionatoId(corso.id)}
-                  className="snap-card bg-white border border-blue-100/80 rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer hover:border-blue-300 transition"
+                  className="snap-card min-h-full flex items-center justify-center py-4"
                 >
+                  <article
+                    onClick={() => setCorsoSelezionatoId(corso.id)}
+                    className="w-full bg-white border border-blue-100/80 rounded-3xl overflow-hidden shadow-sm flex flex-col cursor-pointer hover:border-blue-300 transition"
+                  >
                   <div className="relative h-64 sm:h-72 bg-sky-100">
                     {corso.usaVideo ? (
                       <video
@@ -1855,6 +1857,7 @@ export default function App() {
                     )}
                   </div>
                 </article>
+                </div>
               ))
             )}
 
